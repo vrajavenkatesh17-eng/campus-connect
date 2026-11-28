@@ -26,7 +26,11 @@ import AppButton from '../../components/app/AppButton';
 import AppSpotlightCard from '../../components/app/AppSpotlightCard';
 import AppCodeInput from '../../components/app/AppCodeInput';
 import Badge from '../../components/common/Badge';
+import PageHeader from '../../components/common/PageHeader';
 import MomentsSection from '../../components/sections/MomentsSection';
+import SpeakersSection from '../../components/sections/SpeakersSection';
+import HowItWorksSection from '../../components/sections/HowItWorksSection';
+import HighlightsSection from '../../components/sections/HighlightsSection';
 import { PageEnter, ScrollVelocity, ScrollReveal } from '../../components/motion';
 
 // React Bits UI Components
@@ -275,8 +279,31 @@ export default function HomePage() {
     return '/student';
   };
 
+  const educationalOrganizationJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'EducationalOrganization',
+    name: 'Francis Xavier Engineering College',
+    alternateName: ['FXEC', 'FXEC Autonomous'],
+    url: typeof window !== 'undefined' ? window.location.origin : 'https://campus-connect-fxec.vercel.app',
+    logo: `${typeof window !== 'undefined' ? window.location.origin : 'https://campus-connect-fxec.vercel.app'}/brand/fxec-logo.png`,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: '103/G2, Bypass Road, Vannarpettai',
+      addressLocality: 'Tirunelveli',
+      postalCode: '627003',
+      addressRegion: 'Tamil Nadu',
+      addressCountry: 'IN',
+    },
+    telephone: '0462-2502283',
+    email: 'principal@francisxavier.ac.in',
+  };
+
   return (
     <PageEnter className="relative w-full overflow-x-hidden transition-colors duration-200">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(educationalOrganizationJsonLd) }}
+      />
       {/* 1. HERO SECTION */}
       <section ref={heroRef} className="relative min-h-[82vh] w-full flex items-center justify-center overflow-hidden py-16 lg:py-24">
         {/* Silk Dynamic WebGL Canvas Background (mounted only when hero is within 1 viewport) */}
@@ -710,6 +737,15 @@ export default function HomePage() {
 
       {/* 8. MOMENTS GALLERY (FlexCarousel / Scroll-Snap fallback) */}
       <MomentsSection className="bg-bg" />
+
+      {/* S-C2 (a) Past Guest Speakers Chroma Grid */}
+      <SpeakersSection className="bg-bg" />
+
+      {/* S-C2 (b) How Campus Connect Works Scroll Stack */}
+      <HowItWorksSection className="bg-bg" />
+
+      {/* S-C2 (c) Campus Highlights Accordion Archive */}
+      <HighlightsSection className="bg-bg" />
 
       {/* 9. CLOSING CALL-TO-ACTION */}
       <section className="py-16 sm:py-24 bg-bg">

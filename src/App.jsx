@@ -28,6 +28,8 @@ import PrivacyPolicyPage from './pages/public/PrivacyPolicyPage';
 import TermsPage from './pages/public/TermsPage';
 import ContactPage from './pages/public/ContactPage';
 import HelpPage from './pages/public/HelpPage';
+import AuthErrorPage from './pages/public/AuthErrorPage';
+import PublicEventDetailPage from './pages/public/PublicEventDetailPage';
 import ForbiddenPage from './pages/public/ForbiddenPage';
 import NotFoundPage from './pages/public/NotFoundPage';
 
@@ -94,6 +96,7 @@ export default function App() {
                   <Route path="/terms" element={<TermsPage />} />
                   <Route path="/contact" element={<ContactPage />} />
                   <Route path="/help" element={<HelpPage />} />
+                  <Route path="/auth/error" element={<AuthErrorPage />} />
 
                   {/* Error Screens */}
                   <Route path="/403" element={<ForbiddenPage />} />
@@ -131,10 +134,11 @@ export default function App() {
 
             {/* Event Explorer & Details */}
             <Route path="/events" element={<EventsExplorerPage />} />
+            <Route path="/events/:id" element={<PublicEventDetailPage />} />
             <Route
-              path="/events/:id"
+              path="/student/events/:id"
               element={
-                <ProtectedRoute>
+                <ProtectedRoute allowedRoles={['student', 'coordinator', 'admin']}>
                   <EventDetailPage />
                 </ProtectedRoute>
               }

@@ -11,7 +11,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const BASE_URL = 'https://campus-connect-fxec.vercel.app';
+const BASE_URL = import.meta.env.VITE_SITE_URL || 'https://campus-connect-fxec.vercel.app';
 
 const ROUTE_SEO = {
   '/': {

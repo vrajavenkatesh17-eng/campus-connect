@@ -38,21 +38,32 @@ export default function FirstVisitPreloader() {
   useEffect(() => {
     if (!isVisible) return;
 
-    // Start fade out at 420ms, unmount at 600ms
-    const fadeTimer = setTimeout(() => {
+    let didFinish = false;
+    const dismiss = () => {
+      if (didFinish) return;
+      didFinish = true;
       setIsFadingOut(true);
-    }, 420);
+      setTimeout(() => {
+        setIsVisible(false);
+        try {
+          sessionStorage.setItem(PRELOADER_STORAGE_KEY, '1');
+        } catch {}
+      }, 160);
+    };
 
-    const endTimer = setTimeout(() => {
-      setIsVisible(false);
-      try {
-        sessionStorage.setItem(PRELOADER_STORAGE_KEY, '1');
-      } catch {}
-    }, MAX_DURATION_MS);
+    // End early when critical fonts are loaded
+    if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        // Small delay so brand fade animation is perceptible
+        setTimeout(dismiss, 280);
+      }).catch(() => {});
+    }
+
+    // Hard ceiling at max 600ms
+    const maxTimer = setTimeout(dismiss, MAX_DURATION_MS);
 
     return () => {
-      clearTimeout(fadeTimer);
-      clearTimeout(endTimer);
+      clearTimeout(maxTimer);
     };
   }, [isVisible]);
 

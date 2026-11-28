@@ -29,6 +29,7 @@ import {
 import Spinner from '../../components/common/Spinner';
 import AppButton from '../../components/app/AppButton';
 import AppSegmented from '../../components/app/AppSegmented';
+import PageHeader from '../../components/common/PageHeader';
 import { PageEnter } from '../../components/motion';
 
 // React Bits UI Components

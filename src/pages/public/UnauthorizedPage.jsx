@@ -8,6 +8,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import Card, { CardContent } from '../../components/common/Card';
+import PageHeader from '../../components/common/PageHeader';
 import Button from '../../components/common/Button';
 import Badge from '../../components/common/Badge';
 import { ShieldAlert, Home, ArrowLeft } from 'lucide-react';
@@ -34,12 +35,12 @@ export default function UnauthorizedPage() {
               <Badge variant="danger" size="sm" className="uppercase tracking-widest font-bold">
                 Restricted
               </Badge>
-              <h1 className="text-2xl font-bold text-ink">Access Restricted</h1>
+              <PageHeader
+                title="Access Restricted"
+                subtitle="You do not have the required permissions to access this portal or resource. Every screen is strictly protected by database Row Level Security."
+                className="mb-0 text-center"
+              />
             </div>
-
-            <p className="text-sm text-muted leading-relaxed">
-              You do not have the required permissions to access this portal or resource. Every screen is strictly protected by database Row Level Security.
-            </p>
 
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link to={getDashboardPath()} className="w-full sm:w-auto">

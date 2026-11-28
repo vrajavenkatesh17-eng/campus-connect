@@ -8,7 +8,8 @@ import AppSelect from '../../components/app/AppSelect';
 import AppButton from '../../components/app/AppButton';
 import EmptyState from '../../components/common/EmptyState';
 import Spinner from '../../components/common/Spinner';
-import { PageEnter, PageTitle } from '../../components/motion';
+import PageHeader from '../../components/common/PageHeader';
+import { PageEnter } from '../../components/motion';
 
 function formatEventDate(dateStr, venue) {
   let formatted = '';
@@ -190,20 +191,15 @@ export default function GalleryPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-line">
-          <div className="space-y-2 min-w-0">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
-              <Images className="w-3.5 h-3.5" />
-              <span>FXEC Institutional Archive</span>
-            </div>
-            <PageTitle
-              title="Campus Moments Gallery"
-              subtitle="Verified event photography and highlights approved across Francis Xavier Engineering College."
-              className="font-serif text-3xl sm:text-4xl font-semibold text-ink tracking-tight"
-              subtitleClassName="text-sm text-muted max-w-2xl mt-1.5"
-            />
-          </div>
+          <PageHeader
+            title="Campus Moments Gallery"
+            subtitle="Verified event photography and highlights approved across Francis Xavier Engineering College."
+            badge="FXEC Institutional Archive"
+            variant="public"
+            className="mb-0 flex-1"
+          />
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0 pb-6 md:pb-0">
             <div className="w-52">
               <AppSelect
                 value={selectedEventId}

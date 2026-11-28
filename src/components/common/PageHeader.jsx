@@ -13,18 +13,24 @@ export default function PageHeader({
   title,
   subtitle,
   actions,
+  badge,
   variant = 'app',
   className = '',
   ...props
 }) {
-  if (!title && !subtitle && !actions) return null;
+  if (!title && !subtitle && !actions && !badge) return null;
 
   return (
     <div
       className={`mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${className}`}
       {...props}
     >
-      <div className="min-w-0">
+      <div className="min-w-0 space-y-2">
+        {badge && (
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-soft text-primary text-xs font-semibold uppercase tracking-wider select-none">
+            {badge}
+          </div>
+        )}
         {title ? (
           <PageTitle
             title={title}

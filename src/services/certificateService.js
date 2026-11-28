@@ -197,11 +197,12 @@ export const certificateService = {
     doc.setTextColor(...mutedNeutral);
     doc.text('This is proudly presented to', centerX, 55, { align: 'center' });
 
-    // 4. Student Name in Fraunces & Navy per S-T
+    // 4. Student Name in Fraunces & Navy per S-T (Auto-scales for long names)
     doc.setFont('Fraunces', 'normal');
-    doc.setFontSize(22);
-    doc.setTextColor(...navyDeep);
     const studentName = (cert.student_name || 'STUDENT OF FXEC').toUpperCase();
+    const nameFontSize = studentName.length > 36 ? 14 : studentName.length > 24 ? 17 : 21;
+    doc.setFontSize(nameFontSize);
+    doc.setTextColor(...navyDeep);
     doc.text(studentName, centerX, 66, { align: 'center' });
 
     // Hairline Name Accent Line (Gold)
@@ -310,7 +311,8 @@ export const certificateService = {
     doc.text(`Issued On: ${issueDate}`, verTextX, qrY + 17);
 
     doc.text('Online Verification:', verTextX, qrY + 22);
-    const verifyUrl = `${typeof window !== 'undefined' ? window.location.origin : 'https://campus-connect-fxec.vercel.app'}/verify/${certCode}`;
+    const siteUrl = import.meta.env.VITE_SITE_URL || 'https://campus-connect-fxec.vercel.app';
+    const verifyUrl = `${siteUrl}/verify/${certCode}`;
     doc.setTextColor(...primaryBlue);
     doc.text(verifyUrl.length > 42 ? verifyUrl.slice(0, 42) + '...' : verifyUrl, verTextX, qrY + 26);
 
@@ -325,7 +327,8 @@ export const certificateService = {
     doc.setFont('Fraunces', 'bold');
     doc.setFontSize(8.5);
     doc.setTextColor(...navyDeep);
-    doc.text('Event Coordinator', sig1X, sigLineY + 5, { align: 'center' });
+    const coordinatorTitle = cert.coordinator_name || 'Faculty Coordinator';
+    doc.text(coordinatorTitle, sig1X, sigLineY + 5, { align: 'center' });
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7);
     doc.setTextColor(...mutedNeutral);
@@ -359,11 +362,12 @@ export const certificateService = {
     doc.setFont('Fraunces', 'bold');
     doc.setFontSize(8.5);
     doc.setTextColor(...navyDeep);
-    doc.text('Principal / Director', sig2X, sigLineY + 5, { align: 'center' });
+    const principalName = cert.principal_name || 'Dr. V. Velmurugan';
+    doc.text(principalName, sig2X, sigLineY + 5, { align: 'center' });
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7);
     doc.setTextColor(...mutedNeutral);
-    doc.text('Francis Xavier Engg College', sig2X, sigLineY + 9, { align: 'center' });
+    doc.text('Principal / Director', sig2X, sigLineY + 9, { align: 'center' });
 
     // Digital Security Footnote
     doc.setFont('helvetica', 'italic');

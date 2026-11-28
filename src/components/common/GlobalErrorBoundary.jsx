@@ -39,10 +39,11 @@ export default class GlobalErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
+      const supportEmail = (typeof window !== 'undefined' && localStorage.getItem('cc_support_email')) || 'principal@francisxavier.ac.in';
       const errorMsg = this.state.error?.message || 'An unexpected runtime exception occurred.';
       const mailtoSubject = encodeURIComponent('Campus Connect: Application Error Report');
       const mailtoBody = encodeURIComponent(
-        `Hello Campus Connect Support Team,\n\nI encountered the following runtime error:\n\nURL: ${window.location.href}\nError Message: ${errorMsg}\nTime: ${new Date().toISOString()}\n\nStack Trace:\n${this.state.error?.stack || 'N/A'}\n`
+        `Hello Campus Connect Support Team,\n\nI encountered the following runtime error:\n\nURL: ${typeof window !== 'undefined' ? window.location.href : 'N/A'}\nError Message: ${errorMsg}\nTime: ${new Date().toISOString()}\n\nStack Trace:\n${this.state.error?.stack || 'N/A'}\n`
       );
 
       return (
@@ -88,7 +89,7 @@ export default class GlobalErrorBoundary extends React.Component {
                 </Button>
 
                 <a
-                  href={`mailto:campusconnect@francisxavier.ac.in?subject=${mailtoSubject}&body=${mailtoBody}`}
+                  href={`mailto:${supportEmail}?subject=${mailtoSubject}&body=${mailtoBody}`}
                   className="w-full sm:w-auto"
                 >
                   <Button

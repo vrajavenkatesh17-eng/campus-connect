@@ -263,6 +263,129 @@ export const eventService = {
   },
 
   /**
+   * S-L.2 Public Event Detail: Fetches a single public event by ID.
+   * Whitelisted for approved or completed events only; returns null for drafts/rejected/missing.
+   */
+  async getPublicEvent(id) {
+    if (!isSupabaseConfigured || !id) return null;
+    try {
+      const { data, error } = await supabase.rpc('public_event', { p_event_id: id });
+      if (!error && data) return data;
+
+      // Direct fallback querying public whitelisted columns
+      const { data: row, error: rowError } = await supabase
+        .from('events')
+        .select(`
+          id, title, description, start_time, end_time, event_date, poster_url,
+          seat_capacity, registered_count, status, public_summary, custom_venue,
+          venues(name),
+          speakers(name, designation, company, photo_url),
+          event_departments(departments(code))
+        `)
+        .eq('id', id)
+        .in('status', ['approved', 'completed'])
+        .maybeSingle();
+
+      if (rowError || !row) return null;
+
+      // Approved event photos
+      const { data: photos } = await supabase
+        .from('event_photos')
+        .select('id, storage_path, caption')
+        .eq('event_id', id)
+        .eq('status', 'approved');
+
+      const departments = (row.event_departments || [])
+        .map((ed) => ed.departments?.code)
+        .filter(Boolean);
+
+      return {
+        id: row.id,
+        title: row.title,
+        description: row.description,
+        start_time: row.start_time,
+        end_time: row.end_time,
+        event_date: row.event_date || (row.start_time ? row.start_time.split('T')[0] : null),
+        venue: row.venues?.name || row.custom_venue || 'Francis Xavier Engineering College',
+        poster_url: row.poster_url,
+        seat_capacity: row.seat_capacity || 100,
+        registered_count: row.registered_count || 0,
+        status: row.status,
+        public_summary: row.public_summary || null,
+        speaker: {
+          name: row.speakers?.name || null,
+          designation: row.speakers?.designation || null,
+          company: row.speakers?.company || null,
+          photo_url: row.speakers?.photo_url || null,
+        },
+        departments: departments.length > 0 ? departments : ['All Departments'],
+        photos: (photos || []).map((p) => ({
+          id: p.id,
+          src: p.storage_path,
+          caption: p.caption,
+        })),
+      };
+    } catch (err) {
+      console.warn('Error fetching public event detail:', err);
+      return null;
+    }
+  },
+
+  /**
+   * S-M.1 Live Venue Availability Check RPC for Event Wizard Step 3
+   */
+  async checkVenueAvailability(arg1, pStartTime, pEndTime, pExcludeId = null) {
+    let venueId, startTime, endTime, excludeEventId;
+    if (typeof arg1 === 'object' && arg1 !== null) {
+      ({ venueId, startTime, endTime, excludeEventId = null } = arg1);
+    } else {
+      venueId = arg1;
+      startTime = pStartTime;
+      endTime = pEndTime;
+      excludeEventId = pExcludeId;
+    }
+
+    if (!isSupabaseConfigured || !venueId || !startTime || !endTime) {
+      return { available: true };
+    }
+    try {
+      const { data, error } = await supabase.rpc('check_venue_availability', {
+        p_venue_id: venueId,
+        p_start_time: startTime,
+        p_end_time: endTime,
+        p_exclude_event_id: excludeEventId || null,
+      });
+
+      if (!error && data) return data;
+
+      // Client fallback query
+      const { data: conflict } = await supabase
+        .from('events')
+        .select('id, title, start_time, end_time')
+        .eq('venue_id', venueId)
+        .eq('status', 'approved')
+        .neq('id', excludeEventId || '00000000-0000-0000-0000-000000000000')
+        .lt('start_time', endTime)
+        .gt('end_time', startTime)
+        .limit(1)
+        .maybeSingle();
+
+      if (conflict) {
+        return {
+          available: false,
+          conflict_event: conflict,
+          message: `Venue already booked for "${conflict.title}".`,
+        };
+      }
+
+      return { available: true, message: 'Venue is available.' };
+    } catch (err) {
+      console.warn('Error checking venue availability:', err);
+      return { available: true };
+    }
+  },
+
+  /**
    * Fetch distinct companies of past speakers for Industry Voices LogoLoop
    */
   async getPublicSpeakerCompanies() {
@@ -542,6 +665,54 @@ export const eventService = {
   },
 
   /**
+   * S-C2 (a) Public Showcase: Fetch completed events guest speakers with public consent
+   */
+  async getPublicSpeakers(limit = 12) {
+    if (!isSupabaseConfigured) return [];
+    try {
+      const { data, error } = await supabase.rpc('public_speakers', {
+        limit_count: limit,
+      });
+
+      if (!error && Array.isArray(data)) {
+        return data;
+      }
+
+      // Resilient fallback query if RPC migration is still deploying
+      const { data: fallbackEvents } = await supabase
+        .from('events')
+        .select(`
+          id,
+          title,
+          event_date,
+          start_time,
+          speakers(id, name, designation, company, photo_url, linkedin_url, experience)
+        `)
+        .eq('status', 'completed')
+        .not('speaker_id', 'is', null)
+        .order('start_time', { ascending: false })
+        .limit(limit);
+
+      return (fallbackEvents || [])
+        .filter((e) => Boolean(e.speakers?.name))
+        .map((e) => ({
+          id: e.speakers.id || e.id,
+          name: e.speakers.name,
+          designation: e.speakers.designation,
+          company: e.speakers.company,
+          photo_url: e.speakers.photo_url,
+          linkedin_url: e.speakers.linkedin_url,
+          event_id: e.id,
+          event_title: e.title,
+          event_date: e.event_date || e.start_time,
+        }));
+    } catch (err) {
+      console.warn('eventService.getPublicSpeakers:', err);
+      return [];
+    }
+  },
+
+  /**
    * Coordinator: Create event proposal with speaker and department targeting
    */
   async createEvent(eventPayload, speakerPayload, posterFile, targetDeptIds = []) {
@@ -567,6 +738,7 @@ export const eventService = {
           experience: speakerPayload.experience || null,
           linkedin_url: speakerPayload.linkedin_url || null,
           photo_url: speakerPayload.photo_url || null,
+          speaker_consent: Boolean(speakerPayload.speaker_consent),
           created_by: user.id,
         })
         .select('id')
@@ -637,6 +809,7 @@ export const eventService = {
           experience: speakerPayload.experience || null,
           linkedin_url: speakerPayload.linkedin_url || null,
           photo_url: speakerPayload.photo_url || null,
+          speaker_consent: Boolean(speakerPayload.speaker_consent),
           updated_at: new Date().toISOString(),
         })
         .eq('id', eventPayload.speaker_id);

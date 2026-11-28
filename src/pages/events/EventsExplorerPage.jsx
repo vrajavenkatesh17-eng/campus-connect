@@ -140,18 +140,13 @@ export default function EventsExplorerPage() {
       <PageContainer className="space-y-8">
         {/* Header Banner */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-2 border-b border-line">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-soft text-primary text-xs font-semibold tracking-wider uppercase select-none">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>FXEC Autonomous Knowledge Exchange</span>
-            </div>
-            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink tracking-tight">
-              Guest Lectures & Technical Sessions
-            </h1>
-            <p className="text-sm sm:text-base text-muted max-w-2xl leading-relaxed">
-              Explore accredited industry sessions, experiential workshops, and technical symposiums delivered by global industry leaders.
-            </p>
-          </div>
+          <PageHeader
+            title="Guest Lectures & Technical Sessions"
+            subtitle="Explore accredited industry sessions, experiential workshops, and technical symposiums delivered by global industry leaders."
+            badge="FXEC Autonomous Knowledge Exchange"
+            variant="public"
+            className="mb-0 flex-1"
+          />
 
           {/* Segmented Control: Upcoming vs Past */}
           <div className="w-full sm:w-auto shrink-0">

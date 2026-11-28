@@ -169,6 +169,38 @@ for (const file of files) {
   });
 }
 
+// S-N2 Enforcement: Every routed page file must render PageHeader (directly or via DashboardLayout title)
+const pagesDir = path.join(srcDir, 'pages');
+const EXEMPT_PAGE_FILES = [
+  'AdminLoginPage.jsx',
+  'CoordinatorLoginPage.jsx',
+  'StudentLoginPage.jsx',
+  'AuthCallbackPage.jsx',
+];
+
+const pageFiles = getAllFiles(pagesDir, ['.jsx', '.tsx']);
+for (const pageFile of pageFiles) {
+  const baseName = path.basename(pageFile);
+  if (EXEMPT_PAGE_FILES.includes(baseName)) continue;
+
+  const content = fs.readFileSync(pageFile, 'utf8');
+  const rendersPageHeader =
+    content.includes('PageHeader') ||
+    content.includes('PageTitle') ||
+    (content.includes('DashboardLayout') && content.includes('title='));
+
+  if (!rendersPageHeader) {
+    totalViolations++;
+    report.push({
+      file: path.relative(rootDir, pageFile),
+      line: 1,
+      rule: 'missing-page-header',
+      name: 'Page file must render PageHeader (S-N2 requirement)',
+      snippet: 'Missing PageHeader or DashboardLayout title in routed page',
+    });
+  }
+}
+
 if (totalViolations > 0) {
   console.error(`\n❌ [check:ui] Found ${totalViolations} UI consistency violation(s):\n`);
   for (const r of report) {

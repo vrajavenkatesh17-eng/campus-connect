@@ -86,6 +86,7 @@ export default function EventEditorPage() {
   const [speakerExperience, setSpeakerExperience] = useState('');
   const [speakerLinkedIn, setSpeakerLinkedIn] = useState('');
   const [speakerPhotoUrl, setSpeakerPhotoUrl] = useState('');
+  const [speakerConsent, setSpeakerConsent] = useState(false);
 
   // Step 3: Venue & Seats
   const [venueId, setVenueId] = useState('');
@@ -148,6 +149,7 @@ export default function EventEditorPage() {
               setSpeakerExperience(evt.speakers.experience || '');
               setSpeakerLinkedIn(evt.speakers.linkedin_url || '');
               setSpeakerPhotoUrl(evt.speakers.photo_url || '');
+              setSpeakerConsent(Boolean(evt.speakers.speaker_consent || evt.speaker_consent));
             }
           }
         }
@@ -206,6 +208,7 @@ export default function EventEditorPage() {
         start_time: startIso || new Date(Date.now() + 86400000).toISOString(),
         end_time: endIso || new Date(Date.now() + 90000000).toISOString(),
         seat_capacity: parseInt(seatCapacity, 10) || 100,
+        speaker_consent: speakerConsent,
         status: 'draft',
       };
 
@@ -216,6 +219,8 @@ export default function EventEditorPage() {
             company: speakerCompany.trim() || 'Guest Organization',
             experience: speakerExperience.trim() || null,
             linkedin_url: speakerLinkedIn.trim() || null,
+            photo_url: speakerPhotoUrl.trim() || null,
+            speaker_consent: speakerConsent,
           }
         : null;
 
@@ -381,6 +386,7 @@ export default function EventEditorPage() {
         seat_capacity: parseInt(seatCapacity, 10),
         existing_poster_url: existingPosterUrl,
         speaker_id: speakerId,
+        speaker_consent: speakerConsent,
         status: 'pending', // Submit for Admin Approval
       };
 
@@ -391,6 +397,7 @@ export default function EventEditorPage() {
         experience: speakerExperience.trim() || null,
         linkedin_url: speakerLinkedIn.trim() || null,
         photo_url: speakerPhotoUrl.trim() || null,
+        speaker_consent: speakerConsent,
       };
 
       if (isEditMode || draftId) {
@@ -605,6 +612,15 @@ export default function EventEditorPage() {
                     placeholder="https://.../photo.jpg"
                     value={speakerPhotoUrl}
                     onChange={(e) => setSpeakerPhotoUrl(e.target.value)}
+                  />
+                </div>
+
+                <div className="pt-2">
+                  <AppCheck
+                    checked={speakerConsent}
+                    onChange={(checked) => setSpeakerConsent(checked)}
+                    label="Speaker Consent for Public Institutional Showcase"
+                    helper="Speaker agreed to have their name, credentials, and headshot featured in the public landing showcase"
                   />
                 </div>
 

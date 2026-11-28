@@ -1,4 +1,15 @@
 {
+  "headers": [
+    {
+      "source": "/(student|coordinator|admin|auth|profile)(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",

@@ -1,0 +1,34 @@
+.scroll-velocity {
+  display: flex;
+  overflow: hidden;
+  user-select: none;
+  gap: 2rem;
+  width: 100%;
+}
+
+.scroll-velocity__scroller {
+  display: flex;
+  white-space: nowrap;
+  gap: 2rem;
+  will-change: transform;
+}
+
+.scroll-velocity__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+  font-family: var(--font-fraunces, serif);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0.85;
+}
+
+.scroll-velocity__sep {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: var(--gold);
+}

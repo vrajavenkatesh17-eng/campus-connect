@@ -1,36 +1,49 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useAppSettings } from '../../hooks/useAppSettings';
 
 export default function AppFooter() {
+  const { collegeAddress } = useAppSettings();
+
   return (
-    <footer className="bg-surface border-t border-line py-8 mt-auto select-none transition-colors duration-200">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <footer className="bg-surface border-t border-line py-10 mt-auto select-none transition-colors duration-200">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Main Footer Row */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-muted">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           {/* Institutional Brand */}
-          <div className="flex items-center gap-2.5">
-            <img
-              src="/brand/fxec-logo.png"
-              alt="FXEC"
-              className="w-6 h-6 rounded-full object-contain shrink-0"
-              width="24"
-              height="24"
-            />
-            <span className="font-semibold text-ink">Francis Xavier Engineering College</span>
-            <span>•</span>
-            <span>Autonomous Institution | Tirunelveli</span>
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="w-12 h-12 rounded-full bg-white dark:bg-surface-2 p-1 border border-line shadow-xs flex items-center justify-center shrink-0 overflow-hidden">
+              <img
+                src="/brand/fxec-logo.png"
+                alt="Francis Xavier Engineering College Logo"
+                className="w-full h-full object-contain"
+                width="48"
+                height="48"
+              />
+            </div>
+            <div className="flex flex-col space-y-0.5">
+              <span className="font-serif font-bold text-base text-ink leading-tight">
+                Francis Xavier Engineering College
+              </span>
+              <p className="text-xs text-muted max-w-lg leading-relaxed">
+                {collegeAddress}
+              </p>
+            </div>
           </div>
 
-          {/* S-L.6 Required Links: Privacy, Terms, Contact, Verify */}
-          <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium" aria-label="Footer Navigation">
+          {/* S-L.7 Required Links: Events, Gallery, Verify, Privacy, Terms, Contact */}
+          <nav
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-muted"
+            aria-label="Footer Navigation"
+          >
             <Link to="/events" className="hover:text-primary transition-colors">
               Events
             </Link>
+            <Link to="/gallery" className="hover:text-primary transition-colors">
+              Gallery
+            </Link>
             <Link to="/verify" className="hover:text-primary transition-colors">
               Verify
-            </Link>
-            <Link to="/gallery" className="hover:text-primary transition-colors">
-              Moments
             </Link>
             <Link to="/privacy" className="hover:text-primary transition-colors">
               Privacy
@@ -41,15 +54,12 @@ export default function AppFooter() {
             <Link to="/contact" className="hover:text-primary transition-colors">
               Contact
             </Link>
-            <Link to="/help" className="hover:text-primary transition-colors">
-              Help
-            </Link>
           </nav>
         </div>
 
         {/* Bottom Credits & Copyright */}
         <div className="pt-4 border-t border-line/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
-          <p>© {new Date().getFullYear()} Campus Connect. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Francis Xavier Engineering College. All rights reserved.</p>
           <p className="text-xs text-muted">
             Designed & built by <span className="font-semibold text-ink">Krish & Ihsan</span>
           </p>

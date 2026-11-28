@@ -5,6 +5,7 @@ import { profileService } from '../../services/profileService';
 import { useToast } from '../../context/ToastContext';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import Card, { CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../../components/common/Card';
+import PageHeader from '../../components/common/PageHeader';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
 import Select from '../../components/common/Select';
@@ -93,15 +94,14 @@ export default function CoordinatorRequestPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-12 space-y-6">
       <div className="text-center space-y-2">
-        <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto shadow-md">
+        <div className="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center mx-auto shadow-md">
           <UserCheck className="w-7 h-7" />
         </div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink">
-          Faculty Coordinator Authorization
-        </h1>
-        <p className="text-sm text-muted">
-          Francis Xavier Engineering College
-        </p>
+        <PageHeader
+          title="Faculty Coordinator Authorization"
+          subtitle="Francis Xavier Engineering College • Request coordinator permissions for event management."
+          className="mb-0 text-center"
+        />
       </div>
 
       {/* Pending Status Alert */}

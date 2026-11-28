@@ -54,6 +54,15 @@ export default function StudentScanPage() {
   const [cameras, setCameras] = useState([]);
   const [currentCameraIndex, setCurrentCameraIndex] = useState(0);
   const [isHttpsWarning, setIsHttpsWarning] = useState(false);
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
+
+  useEffect(() => {
+    if (cooldownSeconds <= 0) return;
+    const timer = setInterval(() => {
+      setCooldownSeconds((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [cooldownSeconds]);
 
   const html5QrCodeRef = useRef(null);
   const containerId = 'student-live-qr-viewfinder';
@@ -103,8 +112,17 @@ export default function StudentScanPage() {
 
     initCameras();
 
+    // Stop camera when tab is hidden, resume when visible
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        stopCamera();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     return () => {
       isMounted = false;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       stopCamera();
     };
   }, []);
@@ -228,10 +246,11 @@ export default function StudentScanPage() {
       }
     }
 
-    if (!scannedEventId) {
+    if (!scannedEventId || !scannedToken) {
       setErrorType('unknown');
-      setErrorMessage('Unrecognized QR format. Please scan the official live QR presented by the coordinator.');
+      setErrorMessage('This is not a Campus Connect code');
       setScannerState('error');
+      setCooldownSeconds(3);
       return;
     }
 
@@ -255,6 +274,7 @@ export default function StudentScanPage() {
 
   // Map backend message to distinct S-M 3 result states
   const mapErrorMessage = (msg) => {
+    setCooldownSeconds(3);
     const lower = msg.toLowerCase();
     if (lower.includes('already') || lower.includes('duplicate')) {
       setErrorType('already');
@@ -410,10 +430,11 @@ export default function StudentScanPage() {
                 <AppButton
                   variant="secondary"
                   onClick={handleRetry}
+                  disabled={cooldownSeconds > 0}
                   className="flex-1"
                 >
-                  <RefreshCw className="w-4 h-4 mr-1.5" />
-                  <span>Try Again</span>
+                  <RefreshCw className={`w-4 h-4 mr-1.5 ${cooldownSeconds > 0 ? 'animate-spin' : ''}`} />
+                  <span>{cooldownSeconds > 0 ? `Wait (${cooldownSeconds}s)` : 'Try Again'}</span>
                 </AppButton>
                 <AppButton
                   variant="ghost"

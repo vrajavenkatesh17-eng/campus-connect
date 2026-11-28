@@ -7,6 +7,7 @@ import React from 'react';
 import { Link, useLocation, Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import Card, { CardContent } from '../../components/common/Card';
+import PageHeader from '../../components/common/PageHeader';
 import AppButton from '../../components/app/AppButton';
 import Badge from '../../components/common/Badge';
 import { PageEnter } from '../../components/motion';
@@ -45,12 +46,12 @@ export default function ForbiddenPage() {
               <Badge variant="danger" size="sm" className="uppercase tracking-widest font-bold">
                 Error 403
               </Badge>
-              <h1 className="text-2xl font-bold text-ink">Access Forbidden</h1>
+              <PageHeader
+                title="Access Forbidden"
+                subtitle="You do not have the required institutional authorization to access this portal. All administrative and coordinator portals are strictly guarded by PostgreSQL server-side permissions."
+                className="mb-0 text-center"
+              />
             </div>
-
-            <p className="text-sm text-muted leading-relaxed">
-              You do not have the required institutional authorization to access this portal. All administrative and coordinator portals are strictly guarded by PostgreSQL server-side permissions.
-            </p>
 
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link to={getDashboardPath()} className="w-full sm:w-auto">

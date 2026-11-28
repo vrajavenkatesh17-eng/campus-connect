@@ -10,6 +10,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Card, { CardContent } from '../../components/common/Card';
+import PageHeader from '../../components/common/PageHeader';
 import Button from '../../components/common/Button';
 import Badge from '../../components/common/Badge';
 import { HelpCircle, Home, Mail, ArrowLeft } from 'lucide-react';
@@ -34,14 +35,12 @@ export default function NotFoundPage() {
               <Badge variant="neutral" size="sm" className="uppercase tracking-widest font-bold">
                 Error 404
               </Badge>
-              <h1 className="font-serif text-2xl sm:text-3xl font-bold text-ink">
-                Page Not Found
-              </h1>
+              <PageHeader
+                title="Page Not Found"
+                subtitle="The requested campus route or resource does not exist, may have expired, or was relocated."
+                className="mb-0 text-center"
+              />
             </div>
-
-            <p className="text-sm text-muted leading-relaxed">
-              The requested campus route or resource does not exist, may have expired, or was relocated.
-            </p>
 
             <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link to="/" className="w-full sm:w-auto">

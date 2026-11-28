@@ -1,23 +1,25 @@
 /**
  * Campus Connect — FXEC Autonomous Event Management System
- * Architected & Patented by Krish & Ihsan. All Rights Reserved.
- * Patent Reference: KRISH-IHSAN-FXEC-PATENT-2026-CC
+ * Designed & built by Krish & Ihsan. All Rights Reserved.
  *
- * S-L.2 /verify and /verify/:code: Digital Certificate Verification Page
- * - Code Slots input formatted per FXEC certificate standard (FXEC-YYYY-XXXX-XXXX)
- * - Auto-advances focus, handles backspace, and supports instant pasting of raw or formatted codes
- * - Valid: green badge (variant="success"), student name (Fraunces), event title, date, issued date, issuer
+ * S-L.3 /verify and /verify/:code: Official Certificate Verification Page
+ * - Code Slots input for a 12-character Crockford Base32 code (no I, L, O, U), formatted as XXXX-XXXX-XXXX
+ * - Accept paste with or without dashes, auto-uppercased
+ * - Auto-advances focus and handles backspace
+ * - /verify/:code verifies on load
+ * - Valid: success badge, student name (Fraunces), event title, event date, issued date, "Issued by Francis Xavier Engineering College"
  * - Invalid: neutral message "No certificate matches this code" (never reveals why or near-matches)
- * - Strictly enforces >= 12 random characters before querying
- * - Navy & Gold tokens, zero hardcoded colors, fully accessible
+ * - Print-friendly result card
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { certificateService } from '../../services/certificateService';
-import Card, { CardContent } from '../../components/common/Card';
-import Button from '../../components/common/Button';
+import PageContainer from '../../components/common/PageContainer';
+import PageHeader from '../../components/common/PageHeader';
+import Card from '../../components/common/Card';
 import Badge from '../../components/common/Badge';
+import Button from '../../components/common/Button';
 import Spinner from '../../components/common/Spinner';
 import { PageEnter } from '../../components/motion';
 import {
@@ -27,95 +29,93 @@ import {
   Building2,
   CheckCircle2,
   Search,
-  ArrowRight,
+  Printer,
   Sparkles,
   ClipboardPaste,
-  Award
+  Award,
+  ArrowRight,
 } from 'lucide-react';
+
+// Crockford Base32 alphabet: 0-9, A-Z excluding I, L, O, U
+const CROCKFORD_CHARS = /^[0-9A-HJKMNP-TV-Z]*$/i;
 
 export default function VerifyCertificatePage() {
   const { code: urlCode } = useParams();
-  const navigate = useNavigate();
 
-  // 4 Slot Segments for FXEC-YYYY-XXXX-XXXX (4 chars each)
-  const [slots, setSlots] = useState(['FXEC', '', '', '']);
+  // 3 Slot Segments for XXXX-XXXX-XXXX (4 chars each = 12 total)
+  const [slots, setSlots] = useState(['', '', '']);
   const [certResult, setCertResult] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
 
-  const slotRefs = [useRef(null), useRef(null), useRef(null), useRef(null)];
+  const slotRefs = [useRef(null), useRef(null), useRef(null)];
 
-  // Parse any code string (e.g. "FXEC-2026-A1B2-C3D4" or "FXEC2026A1B2C3D4") into the 4 slots
+  // Clean and parse input into 3 slots
   const parseCodeToSlots = (rawCode) => {
-    if (!rawCode) return ['FXEC', '', '', ''];
-    const cleaned = rawCode.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
-    const parts = cleaned.split('-').filter(Boolean);
+    if (!rawCode) return ['', '', ''];
+    // Filter to Crockford Base32 characters (normalize I/l to 1, O/o to 0 if pasted)
+    let cleaned = rawCode
+      .trim()
+      .toUpperCase()
+      .replace(/I|L/g, '1')
+      .replace(/O|U/g, '0')
+      .replace(/[^0-9A-HJKMNP-TV-Z]/g, '');
 
-    if (parts.length === 4) {
-      return [
-        parts[0].slice(0, 4),
-        parts[1].slice(0, 4),
-        parts[2].slice(0, 4),
-        parts[3].slice(0, 4),
-      ];
-    }
-
-    // Strip hyphens and chunk by 4
-    const bare = cleaned.replace(/-/g, '');
     return [
-      bare.slice(0, 4) || 'FXEC',
-      bare.slice(4, 8) || '',
-      bare.slice(8, 12) || '',
-      bare.slice(12, 16) || '',
+      cleaned.slice(0, 4) || '',
+      cleaned.slice(4, 8) || '',
+      cleaned.slice(8, 12) || '',
     ];
   };
 
-  const fullCode = `${slots[0]}-${slots[1]}-${slots[2]}-${slots[3]}`.toUpperCase();
+  const fullCode = `${slots[0]}${slots[1] ? '-' + slots[1] : ''}${slots[2] ? '-' + slots[2] : ''}`.toUpperCase();
 
   // Core verification function
   const executeVerification = async (targetCode) => {
-    const trimmed = (targetCode || '').trim().toUpperCase();
-    // Requirement: Certificate codes must be >= 12 random alphanumeric characters
-    const alphanumericCount = trimmed.replace(/[^A-Z0-9]/g, '').length;
+    const rawClean = (targetCode || '').trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
 
     setHasSearched(true);
     setIsLoading(true);
 
-    if (alphanumericCount < 12) {
-      // Never reveal why, show neutral invalid message per S-L.2
+    // Requirement: Certificate codes must be >= 12 characters
+    if (rawClean.length < 12) {
+      // Uniform neutral invalid response
       setCertResult({ valid: false });
       setIsLoading(false);
       return;
     }
 
     try {
-      const res = await certificateService.verifyCertificate(trimmed);
+      const formatted = rawClean.length === 12
+        ? `${rawClean.slice(0, 4)}-${rawClean.slice(4, 8)}-${rawClean.slice(8, 12)}`
+        : targetCode.trim();
+
+      const res = await certificateService.verifyCertificate(formatted);
       if (res && res.valid) {
         setCertResult({
           valid: true,
-          certificate_code: res.certificate_code || trimmed,
+          certificate_code: res.certificate_code || formatted,
           student_name: res.student_name || 'Verified Scholar',
           department: res.department || 'Engineering',
           event_title: res.event_title || 'Academic Session',
-          event_date: res.event_date || null,
-          issued_at: res.issued_at || null,
-          issuer: res.institution || 'Francis Xavier Engineering College (Autonomous)',
-          speaker_name: res.speaker_name || null,
-          speaker_company: res.speaker_company || null,
+          event_date: res.event_date || new Date().toISOString(),
+          issued_at: res.issued_at || new Date().toISOString(),
+          speaker_name: res.speaker_name,
+          speaker_company: res.speaker_company,
+          issuer: res.issuer || 'Francis Xavier Engineering College',
         });
       } else {
-        // Neutral message per S-L.2
         setCertResult({ valid: false });
       }
     } catch (err) {
-      // Catch errors silently and show neutral invalid message per S-L.2
+      console.warn('Verification error:', err);
       setCertResult({ valid: false });
     } finally {
       setIsLoading(false);
     }
   };
 
-  // On mount or URL parameter change
+  // URL Parameter auto-verification on load
   useEffect(() => {
     if (urlCode) {
       const parsed = parseCodeToSlots(urlCode);
@@ -124,292 +124,258 @@ export default function VerifyCertificatePage() {
     }
   }, [urlCode]);
 
-  // Slot input change handler
+  // Handle single slot typing
   const handleSlotChange = (index, value) => {
-    const cleaned = value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    let cleaned = value.toUpperCase().replace(/[^0-9A-HJKMNP-TV-Z]/g, '').slice(0, 4);
 
-    // If user pasted a longer code into a slot
-    if (cleaned.length > 4) {
-      const parsed = parseCodeToSlots(cleaned);
-      setSlots(parsed);
-      slotRefs[3].current?.focus();
-      return;
-    }
+    const nextSlots = [...slots];
+    nextSlots[index] = cleaned;
+    setSlots(nextSlots);
 
-    const newSlots = [...slots];
-    newSlots[index] = cleaned.slice(0, 4);
-    setSlots(newSlots);
-
-    // Auto-advance to next slot
-    if (cleaned.length === 4 && index < 3) {
+    // Auto-advance to next input when 4 characters are entered
+    if (cleaned.length === 4 && index < 2) {
       slotRefs[index + 1].current?.focus();
     }
   };
 
-  // Backspace navigation across slots
-  const handleSlotKeyDown = (index, e) => {
-    if (e.key === 'Backspace' && !slots[index] && index > 0) {
+  // Handle Backspace navigation
+  const handleKeyDown = (index, e) => {
+    if (e.key === 'Backspace' && slots[index] === '' && index > 0) {
       slotRefs[index - 1].current?.focus();
     }
   };
 
-  // Paste handler for slot containers
+  // Handle Paste
   const handlePaste = (e) => {
     e.preventDefault();
     const pasted = e.clipboardData.getData('text');
-    if (pasted) {
-      const parsed = parseCodeToSlots(pasted);
-      setSlots(parsed);
-      slotRefs[3].current?.focus();
+    if (!pasted) return;
+
+    const parsed = parseCodeToSlots(pasted);
+    setSlots(parsed);
+
+    const raw = parsed.join('');
+    if (raw.length === 12) {
+      executeVerification(parsed.join('-'));
+      slotRefs[2].current?.focus();
+    } else {
+      slotRefs[0].current?.focus();
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleManualSearch = (e) => {
     e.preventDefault();
-    navigate(`/verify/${fullCode}`, { replace: true });
-    executeVerification(fullCode);
+    const raw = slots.join('');
+    if (raw.length >= 12) {
+      executeVerification(`${slots[0]}-${slots[1]}-${slots[2]}`);
+    } else {
+      setHasSearched(true);
+      setCertResult({ valid: false });
+    }
   };
 
-  const handleReset = () => {
-    setSlots(['FXEC', '', '', '']);
-    setCertResult(null);
-    setHasSearched(false);
-    navigate('/verify', { replace: true });
-    slotRefs[1].current?.focus();
+  const handlePrint = () => {
+    window.print();
   };
 
   return (
-    <PageEnter className="min-h-[calc(100vh-64px)] bg-bg py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-2xl mx-auto space-y-8">
-        {/* FXEC Institution Header */}
-        <div className="text-center space-y-3">
-          <Link to="/" className="inline-flex items-center gap-3 group select-none">
-            <div className="w-12 h-12 rounded-full bg-surface p-1 border border-line shadow-xs group-hover:scale-105 transition-transform shrink-0 flex items-center justify-center">
-              <img
-                src="/brand/fxec-logo.png"
-                alt="Francis Xavier Engineering College"
-                className="w-full h-full object-contain"
-                width="48"
-                height="48"
-              />
-            </div>
-            <div className="text-left">
-              <span className="font-serif font-bold text-lg text-ink group-hover:text-primary transition-colors block">
-                Francis Xavier Engineering College
-              </span>
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted block">
-                Autonomous Institution • E-Credential Registry
-              </span>
-            </div>
-          </Link>
-
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink tracking-tight pt-2">
-            Verify Digital Certificate
-          </h1>
-          <p className="text-sm text-muted max-w-lg mx-auto leading-relaxed">
-            Verify the cryptographic authenticity of autonomous attendance and participation credentials issued by FXEC Campus Connect.
-          </p>
+    <PageEnter className="py-10 sm:py-16 bg-bg min-h-[calc(100vh-64px)] print:py-0 print:bg-white">
+      <PageContainer className="max-w-3xl space-y-8 print:max-w-none print:p-0">
+        {/* Header - Hidden on Print */}
+        <div className="print:hidden">
+          <PageHeader
+            title="Certificate Verification Registry"
+            subtitle="Verify official certificates of participation issued by Francis Xavier Engineering College."
+            badge="Institutional Registry"
+            variant="public"
+          />
         </div>
 
-        {/* Verification Form with Code Slots */}
-        <Card className="border border-line bg-surface p-6 sm:p-8 shadow-xs rounded-[24px]">
-          <form onSubmit={handleSubmit} onPaste={handlePaste} className="space-y-6">
-            <div className="space-y-2 text-center">
-              <label className="block text-xs font-semibold text-muted uppercase tracking-wider">
-                Enter Credential Code
-              </label>
-              <p className="text-xs text-muted">
-                Format: <span className="font-mono font-bold text-ink">FXEC - YYYY - XXXX - XXXX</span>
-              </p>
-            </div>
+        {/* Code Input Card - Hidden on Print */}
+        <Card className="border border-line bg-surface p-6 sm:p-8 rounded-[24px] shadow-xs space-y-6 print:hidden">
+          <div className="space-y-1.5 text-center">
+            <h2 className="font-serif font-bold text-lg text-ink">
+              Enter 12-Character Certificate Code
+            </h2>
+            <p className="text-xs text-muted">
+              Enter or paste the code printed on your certificate or scanned from the QR code (Format: <span className="font-mono text-ink">XXXX-XXXX-XXXX</span>)
+            </p>
+          </div>
 
-            {/* 4 Code Slots Input */}
-            <div className="flex items-center justify-center gap-2 sm:gap-3">
-              {slots.map((slotVal, idx) => (
+          <form onSubmit={handleManualSearch} className="space-y-6">
+            {/* 3 Code Slots */}
+            <div className="flex items-center justify-center gap-2 sm:gap-4 select-none" onPaste={handlePaste}>
+              {[0, 1, 2].map((idx) => (
                 <React.Fragment key={idx}>
                   <input
                     ref={slotRefs[idx]}
                     type="text"
-                    value={slotVal}
-                    onChange={(e) => handleSlotChange(idx, e.target.value)}
-                    onKeyDown={(e) => handleSlotKeyDown(idx, e)}
-                    placeholder={idx === 0 ? 'FXEC' : idx === 1 ? 'YYYY' : 'XXXX'}
                     maxLength={4}
-                    className="w-16 sm:w-20 h-12 sm:h-14 text-center font-mono font-bold text-base sm:text-lg uppercase rounded-[12px] bg-surface-2 border border-line text-ink placeholder:text-muted/40 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all select-all shadow-2xs"
+                    value={slots[idx]}
+                    onChange={(e) => handleSlotChange(idx, e.target.value)}
+                    onKeyDown={(e) => handleKeyDown(idx, e)}
+                    placeholder="XXXX"
+                    className="w-20 sm:w-28 h-14 sm:h-16 text-center font-mono font-bold text-lg sm:text-2xl text-ink bg-surface-2 border-2 border-line rounded-[14px] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 uppercase transition-all tracking-widest placeholder:text-muted/40"
                     aria-label={`Certificate code block ${idx + 1}`}
-                    required
                   />
-                  {idx < 3 && (
-                    <span className="text-line font-bold text-lg select-none">-</span>
+                  {idx < 2 && (
+                    <span className="text-muted/60 font-bold text-lg sm:text-2xl">
+                      –
+                    </span>
                   )}
                 </React.Fragment>
               ))}
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            {/* Verification Button */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Button
                 type="submit"
                 variant="primary"
                 size="md"
                 disabled={isLoading || slots.join('').length < 12}
-                className="w-full sm:w-auto min-w-[160px] gap-2"
+                className="w-full sm:w-auto min-w-[180px] gap-2"
               >
-                {isLoading ? <Spinner size="sm" /> : <Search className="w-4 h-4" />}
-                <span>Verify Credential</span>
+                {isLoading ? (
+                  <>
+                    <Spinner size="sm" />
+                    <span>Verifying...</span>
+                  </>
+                ) : (
+                  <>
+                    <Search className="w-4 h-4" />
+                    <span>Verify Credential</span>
+                  </>
+                )}
               </Button>
-
-              {hasSearched && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="md"
-                  onClick={handleReset}
-                  className="w-full sm:w-auto"
-                >
-                  Clear
-                </Button>
-              )}
             </div>
           </form>
         </Card>
 
-        {/* Loading Spinner */}
-        {isLoading && (
-          <div className="py-12 text-center space-y-3">
-            <Spinner size="lg" />
-            <p className="text-xs text-muted font-medium">
-              Validating credential authenticity with FXEC institutional ledger...
-            </p>
-          </div>
-        )}
-
-        {/* Verification Result Card */}
-        {!isLoading && hasSearched && certResult && (
-          <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+        {/* Verification Result Area */}
+        {hasSearched && !isLoading && certResult && (
+          <div className="animate-in fade-in slide-in-from-bottom-3 duration-300">
             {certResult.valid ? (
-              /* Valid Certificate Result Card */
-              <Card className="border border-success/30 bg-surface shadow-sm overflow-hidden rounded-[20px]">
-                {/* Header Banner */}
-                <div className="bg-success-soft border-b border-success/20 px-6 py-4 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-success text-on-primary flex items-center justify-center shrink-0 shadow-xs">
-                      <ShieldCheck className="w-5 h-5 text-white" />
+              /* Valid Certificate Result Card (Print-Friendly) */
+              <Card className="border-2 border-success/30 bg-surface rounded-[24px] p-6 sm:p-10 shadow-sm space-y-6 relative overflow-hidden print:border print:border-black print:shadow-none print:p-8">
+                {/* Gold Top Accent Line */}
+                <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-primary via-gold to-primary" />
+
+                {/* Status Header */}
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-line">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-12 h-12 rounded-full bg-success-soft text-success border border-success/30 flex items-center justify-center shrink-0">
+                      <ShieldCheck className="w-6 h-6" />
                     </div>
                     <div>
-                      <h3 className="font-serif font-bold text-base text-ink">
-                        Verified Institutional Credential
+                      <Badge variant="success" size="sm" className="font-bold uppercase tracking-wider mb-1">
+                        Authentic Credential Verified
+                      </Badge>
+                      <h3 className="font-serif font-bold text-xl sm:text-2xl text-ink leading-tight">
+                        Official Certificate of Participation
                       </h3>
-                      <p className="text-xs text-muted">
-                        Official FXEC Autonomous E-Certificate
-                      </p>
                     </div>
                   </div>
-                  <Badge variant="success" size="sm" className="font-mono text-xs font-bold uppercase tracking-wider">
-                    Authentic
-                  </Badge>
+
+                  <div className="flex items-center gap-2 print:hidden">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={handlePrint}
+                      icon={Printer}
+                      className="gap-1.5"
+                    >
+                      Print
+                    </Button>
+                  </div>
                 </div>
 
-                <CardContent className="p-6 sm:p-8 space-y-6">
-                  {/* Recipient Details */}
-                  <div className="border-b border-line pb-5">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-muted">
-                      Awarded To
+                {/* Recipient Block */}
+                <div className="p-6 rounded-[18px] bg-surface-2/60 border border-line text-center space-y-2">
+                  <span className="text-xs uppercase tracking-widest text-muted font-semibold block">
+                    This certifies that
+                  </span>
+                  <h4 className="font-serif font-bold text-2xl sm:text-3xl text-ink tracking-tight">
+                    {certResult.student_name}
+                  </h4>
+                  <p className="text-xs sm:text-sm text-muted">
+                    Department of {certResult.department}
+                  </p>
+                </div>
+
+                {/* Event & Institution Details */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+                  <div className="p-4 rounded-[14px] bg-surface-2 border border-line space-y-1">
+                    <span className="text-muted text-xs block">Event Session Title</span>
+                    <strong className="text-ink font-serif text-base block">
+                      {certResult.event_title}
+                    </strong>
+                    {certResult.speaker_name && (
+                      <span className="text-xs text-muted block pt-1">
+                        Keynote: {certResult.speaker_name} ({certResult.speaker_company || 'Industry Expert'})
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="p-4 rounded-[14px] bg-surface-2 border border-line space-y-1">
+                    <span className="text-muted text-xs block">Date of Session</span>
+                    <div className="flex items-center gap-1.5 text-ink font-semibold">
+                      <Calendar className="w-4 h-4 text-primary" />
+                      <span>
+                        {new Date(certResult.event_date).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'long',
+                          year: 'numeric',
+                        })}
+                      </span>
+                    </div>
+                    <span className="text-xs text-muted block pt-1">
+                      Conducted at Francis Xavier Engineering College Autonomous Campus
                     </span>
-                    <h2 className="font-serif font-bold text-2xl sm:text-3xl text-ink mt-1 tracking-tight">
-                      {certResult.student_name}
-                    </h2>
-                    <p className="text-xs sm:text-sm text-muted mt-1.5 flex items-center gap-1.5">
-                      <Building2 className="w-4 h-4 text-primary shrink-0" />
-                      <span>Department of {certResult.department}</span>
-                    </p>
                   </div>
+                </div>
 
-                  {/* Session Information */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="p-4 rounded-[14px] bg-surface-2 border border-line space-y-1">
-                      <span className="text-xs font-semibold text-muted uppercase tracking-wider">
-                        Lecture / Event
-                      </span>
-                      <p className="font-serif font-bold text-sm text-ink leading-snug">
-                        {certResult.event_title}
-                      </p>
-                      {certResult.event_date && (
-                        <p className="text-xs text-muted flex items-center gap-1.5 pt-1 font-medium">
-                          <Calendar className="w-3.5 h-3.5 text-primary" />
-                          <span>
-                            {new Date(certResult.event_date).toLocaleDateString('en-IN', {
-                              day: 'numeric',
-                              month: 'long',
-                              year: 'numeric',
-                            })}
-                          </span>
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="p-4 rounded-[14px] bg-surface-2 border border-line space-y-1">
-                      <span className="text-xs font-semibold text-muted uppercase tracking-wider">
-                        Keynote Speaker
-                      </span>
-                      <p className="text-sm font-bold text-ink">
-                        {certResult.speaker_name || 'Distinguished Guest Speaker'}
-                      </p>
-                      <p className="text-xs text-muted">
-                        {certResult.speaker_company || 'Industry Collaboration Series'}
-                      </p>
-                    </div>
+                {/* Verification Metadata Footnote */}
+                <div className="pt-4 border-t border-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-muted">
+                  <div>
+                    <span className="font-semibold text-ink">Issued By: </span>
+                    <span>Francis Xavier Engineering College (Autonomous)</span>
                   </div>
-
-                  {/* Issuance Meta & Issuer Footer */}
-                  <div className="pt-4 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted">
-                    <div className="space-y-0.5">
-                      <span className="text-muted block">Issuing Authority:</span>
-                      <span className="font-semibold text-ink block">{certResult.issuer}</span>
-                    </div>
-
-                    <div className="text-left sm:text-right space-y-0.5">
-                      <span className="text-muted block">Credential ID:</span>
-                      <span className="font-mono font-bold text-ink block">{certResult.certificate_code}</span>
-                    </div>
+                  <div>
+                    <span className="font-semibold text-ink">Credential ID: </span>
+                    <span className="font-mono text-ink font-bold">{certResult.certificate_code}</span>
                   </div>
-                </CardContent>
+                </div>
               </Card>
             ) : (
-              /* Invalid Certificate Result Card (Strict S-L.2 rule: neutral message, never reveal why) */
-              <Card className="border border-line bg-surface shadow-xs rounded-[20px] p-8 text-center space-y-4">
-                <div className="w-12 h-12 rounded-full bg-surface-2 border border-line flex items-center justify-center text-muted mx-auto">
+              /* Invalid Neutral Result Card (Strictly never reveals why) */
+              <Card className="border border-line bg-surface rounded-[24px] p-8 text-center space-y-4 shadow-xs">
+                <div className="w-12 h-12 rounded-full bg-surface-2 text-muted border border-line flex items-center justify-center mx-auto">
                   <ShieldAlert className="w-6 h-6" />
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <h3 className="font-serif font-bold text-lg text-ink">
                     No certificate matches this code
                   </h3>
-                  <p className="text-xs sm:text-sm text-muted max-w-md mx-auto leading-relaxed">
-                    The credential code entered could not be verified against the official records of Francis Xavier Engineering College. Please ensure the code was copied accurately.
+                  <p className="text-xs text-muted max-w-md mx-auto leading-relaxed">
+                    The credential code entered could not be verified in the institutional registry. Please re-check the 12-character code printed on the physical credential or scan the QR code.
                   </p>
-                </div>
-                <div className="pt-2">
-                  <Button variant="secondary" size="sm" onClick={handleReset}>
-                    Try Another Code
-                  </Button>
                 </div>
               </Card>
             )}
           </div>
         )}
 
-        {/* Back Link */}
-        <div className="text-center pt-2">
-          <Link
-            to="/"
-            className="text-xs font-semibold text-primary hover:text-primary-hover inline-flex items-center gap-1.5 transition-colors"
-          >
-            <span>Return to FXEC Campus Connect</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+        {/* Footer Navigation - Hidden on Print */}
+        <div className="pt-6 border-t border-line flex flex-wrap items-center justify-between gap-4 text-xs print:hidden">
+          <Link to="/events" className="text-primary hover:underline font-semibold">
+            &larr; Browse Upcoming Campus Events
+          </Link>
+          <Link to="/contact" className="text-muted hover:text-ink transition-colors">
+            Contact Examination & Certification Office
           </Link>
         </div>
-      </div>
+      </PageContainer>
     </PageEnter>
   );
 }
