@@ -223,7 +223,7 @@ export function exportAttendanceReport(records, eventTitle = 'Event', format = '
   } else {
     exportToPDF({
       title: `Official Attendance Register: ${eventTitle}`,
-      subtitle: `Verified attendees list with tamper-proof institutional timestamp`,
+      subtitle: `Verified attendees list with official institutional timestamp`,
       headers: ['S.No', 'Student Name', 'Roll No', 'Dept', 'Year', 'Mode', 'Verified Time'],
       rows: formattedRows.map((r) => [
         r['S.No'],

@@ -408,7 +408,12 @@ export default function Navbar() {
           <div className="hidden md:flex items-center gap-2.5 shrink-0">
             <ThemeToggle />
 
-            {user ? (
+            {isAuthLoading ? (
+              <div className="flex items-center gap-2 h-10 px-3 rounded-[12px] bg-surface-2/60 border border-line animate-pulse">
+                <div className="w-6 h-6 rounded-full bg-line/60" />
+                <div className="w-16 h-3 bg-line/60 rounded" />
+              </div>
+            ) : user ? (
               <>
                 {/* Notification Bell Dropdown */}
                 <div className="relative" ref={notifRef}>
@@ -666,7 +671,12 @@ export default function Navbar() {
 
           {/* Mobile User Profile & Session Action */}
           <div className="pt-3 border-t border-line/60">
-            {user ? (
+            {isAuthLoading ? (
+              <div className="flex items-center gap-2 h-10 px-3 rounded-[12px] bg-surface-2/60 border border-line animate-pulse">
+                <div className="w-6 h-6 rounded-full bg-line/60" />
+                <div className="w-16 h-3 bg-line/60 rounded" />
+              </div>
+            ) : user ? (
               <div className="px-2 pt-1 flex items-center justify-between">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 rounded-full bg-primary-soft text-primary font-bold text-xs flex items-center justify-center border border-primary/20 shrink-0">

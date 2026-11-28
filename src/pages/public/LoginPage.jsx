@@ -125,6 +125,16 @@ export default function LoginPage() {
     };
   }, []);
 
+  // Reset sign-in connecting state on browser Back navigation (pageshow)
+  useEffect(() => {
+    const handlePageShow = () => {
+      setIsLoading(false);
+      signInLockRef.current = false;
+    };
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, []);
+
   // Single-shot Google OAuth Sign In (StrictMode & double-click safe)
   const handleGoogleSignIn = async () => {
     if (signInLockRef.current || isLoading) return;

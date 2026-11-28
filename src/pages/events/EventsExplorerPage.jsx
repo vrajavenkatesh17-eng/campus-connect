@@ -143,7 +143,7 @@ export default function EventsExplorerPage() {
         {/* Header Banner */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-2 border-b border-line">
           <PageHeader
-            title="Guest Lectures & Technical Sessions"
+            title="Events"
             subtitle="Explore accredited industry sessions, experiential workshops, and technical symposiums delivered by global industry leaders."
             badge="FXEC Autonomous Knowledge Exchange"
             variant="public"
@@ -155,7 +155,7 @@ export default function EventsExplorerPage() {
             <AppSegmented
               items={[
                 { label: 'Upcoming', value: 'upcoming' },
-                { label: 'Past Sessions', value: 'past' },
+                { label: 'Past Events', value: 'past' },
               ]}
               value={activeTab}
               onChange={handleTabChange}
@@ -222,16 +222,16 @@ export default function EventsExplorerPage() {
                 title="No upcoming events scheduled"
                 description={
                   debouncedSearch
-                    ? `No upcoming guest lectures matched "${debouncedSearch}". Try a different search term or check past sessions.`
-                    : 'All upcoming sessions have concluded or are awaiting coordinator scheduling. Explore past sessions to review presentation summaries.'
+                    ? `No upcoming events matched "${debouncedSearch}". Try a different search term or check past events.`
+                    : 'All upcoming events have concluded or are awaiting coordinator scheduling. Explore past events to review presentation summaries.'
                 }
-                actionLabel={debouncedSearch ? 'Clear Search' : 'View Past Sessions'}
+                actionLabel={debouncedSearch ? 'Clear Search' : 'View Past Events'}
                 onAction={() => (debouncedSearch ? setSearchQuery('') : setActiveTab('past'))}
               />
             ) : (
               <EmptyState
                 icon={BookOpen}
-                title="No past sessions found"
+                title="No past events found"
                 description={
                   debouncedSearch
                     ? `No archived event records matched "${debouncedSearch}".`

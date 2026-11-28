@@ -253,9 +253,9 @@ export default function StudentPointsPage() {
                 <Trophy className="w-4 h-4 text-amber-400" />
                 <span>Tier: {tier}</span>
               </div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+              <div className="text-3xl sm:text-4xl font-extrabold tracking-tight">
                 {totalPoints} <span className="text-xl font-normal text-white/80">Campus Points</span>
-              </h1>
+              </div>
               <p className="text-xs sm:text-sm text-white/70 max-w-md">
                 Earned via append-only ledger entries: verified attendance (+50), feedback submissions (+25), and coordinator-awarded interaction points.
               </p>

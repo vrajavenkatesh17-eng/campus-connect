@@ -336,7 +336,7 @@ export default function CoordinatorMaterialsPage() {
             isOpen={isAddModalOpen}
             onClose={() => setIsAddModalOpen(false)}
             title="Upload Learning Material"
-            subtitle="Access is restricted by Supabase Storage RLS to students who attend this event."
+            subtitle="Access is restricted to students who attend this event."
           >
             <form onSubmit={handleAddMaterial} className="space-y-4">
               <div>

@@ -20,7 +20,7 @@ const ROUTE_SEO = {
       'Autonomous guest lecture management, experiential learning platform, rotating QR attendance, and verified credentials at Francis Xavier Engineering College.',
   },
   '/events': {
-    title: 'Guest Lectures & Technical Sessions | Campus Connect FXEC',
+    title: 'Events | Campus Connect FXEC',
     description:
       'Explore upcoming and past industry lectures, workshops, and symposiums at Francis Xavier Engineering College. Reserve your seat and earn accredited activity points.',
   },

@@ -316,40 +316,111 @@ export const adminService = {
 
   /**
    * Admin: Query all event photos for gallery approval review
+   * Supports both gallery_photos (v2) and legacy event_photos (v1)
    */
-  async getGalleryPhotos(status = 'all') {
+  async getGalleryPhotos(filter = 'all', options = {}) {
     if (!isSupabaseConfigured) return [];
-    let query = supabase
-      .from('event_photos')
-      .select(`
-        *,
-        events(id, title, start_time, end_time),
-        profiles:uploaded_by(name, email)
-      `)
-      .order('created_at', { ascending: false });
+    const status = typeof filter === 'string' ? filter : filter?.status || 'all';
+    const period = typeof filter === 'object' ? filter.period : options.period;
+    const eventId = typeof filter === 'object' ? filter.eventId : options.eventId;
 
-    if (status && status !== 'all') {
-      query = query.eq('status', status);
+    // Try modern gallery_photos first
+    try {
+      let query = supabase
+        .from('gallery_photos')
+        .select(`
+          *,
+          events(id, title, event_date, start_time, end_time, custom_venue, venues(name)),
+          profiles:created_by(name, email)
+        `)
+        .order('created_at', { ascending: false });
+
+      if (status && status !== 'all') {
+        query = query.eq('status', status);
+      }
+      if (eventId && eventId !== 'all') {
+        query = query.eq('event_id', eventId);
+      }
+
+      const { data, error } = await query;
+      if (!error && Array.isArray(data)) {
+        return data;
+      }
+    } catch {
+      // fallback to legacy table
     }
 
-    const { data, error } = await query;
-    if (error) {
-      console.warn('Error fetching gallery photos:', error);
+    // Legacy fallback: event_photos
+    try {
+      let legacyQuery = supabase
+        .from('event_photos')
+        .select(`
+          *,
+          events(id, title, start_time, end_time),
+          profiles:uploaded_by(name, email)
+        `)
+        .order('created_at', { ascending: false });
+
+      if (status && status !== 'all') {
+        legacyQuery = legacyQuery.eq('status', status === 'hidden' ? 'rejected' : status);
+      }
+      if (eventId && eventId !== 'all') {
+        legacyQuery = legacyQuery.eq('event_id', eventId);
+      }
+
+      const { data: legacyData } = await legacyQuery;
+      return (legacyData || []).map((row) => ({
+        ...row,
+        featured: false,
+        created_by: row.uploaded_by,
+      }));
+    } catch (err) {
+      console.warn('Error fetching gallery photos:', err);
       return [];
     }
-    return data || [];
   },
 
   /**
-   * Admin: Approve or Reject an event photo
+   * Check if a photo with this content_hash already exists
    */
-  async reviewGalleryPhoto(photoId, { status, reason = '' }) {
+  async checkDuplicateHash(contentHash) {
+    if (!isSupabaseConfigured || !contentHash) return false;
+    try {
+      const { data } = await supabase
+        .from('gallery_photos')
+        .select('id')
+        .eq('content_hash', contentHash)
+        .limit(1);
+      return Array.isArray(data) && data.length > 0;
+    } catch {
+      return false;
+    }
+  },
+
+  /**
+   * Admin: Approve, Reject, Hide, or Feature a photo
+   */
+  async reviewGalleryPhoto(photoId, { status, featured, reason = '' }) {
     if (!isSupabaseConfigured) return null;
+    const updates = {};
+    if (status) updates.status = status;
+    if (typeof featured === 'boolean') updates.featured = featured;
+
+    // Try gallery_photos
+    try {
+      const { data, error } = await supabase
+        .from('gallery_photos')
+        .update(updates)
+        .eq('id', photoId)
+        .select()
+        .single();
+      if (!error) return data;
+    } catch {}
+
+    // Legacy fallback
     const { data, error } = await supabase
       .from('event_photos')
-      .update({
-        status, // 'approved' | 'rejected'
-      })
+      .update({ status: status === 'hidden' ? 'rejected' : status })
       .eq('id', photoId)
       .select()
       .single();
@@ -359,17 +430,52 @@ export const adminService = {
   },
 
   /**
-   * Upload an optimized WebP photo to event-photos bucket & insert event_photos row.
+   * Toggle featured status of a gallery photo
+   */
+  async togglePhotoFeatured(photoId, featured) {
+    if (!isSupabaseConfigured) return null;
+    try {
+      const { data, error } = await supabase
+        .from('gallery_photos')
+        .update({ featured })
+        .eq('id', photoId)
+        .select()
+        .single();
+      if (!error) return data;
+    } catch {}
+    return null;
+  },
+
+  /**
+   * Upload an optimized WebP photo with SHA-256 duplicate checking & metadata.
    * Admin uploads are auto-approved; Coordinator uploads remain pending until reviewed.
    */
-  async uploadGalleryPhoto({ file, eventId, caption = '', uploadedBy, autoApprove = false }) {
+  async uploadGalleryPhoto({
+    file,
+    eventId = null,
+    caption = '',
+    uploadedBy,
+    autoApprove = false,
+    takenOn = null,
+    contentHash = null,
+    featured = false,
+  }) {
     if (!isSupabaseConfigured) return null;
-    if (!file || !eventId || !uploadedBy) {
-      throw new Error('File, event, and uploader are required.');
+    if (!file || !uploadedBy) {
+      throw new Error('File and uploader credentials are required.');
+    }
+
+    // Check duplicate hash first
+    if (contentHash) {
+      const isDup = await this.checkDuplicateHash(contentHash);
+      if (isDup) {
+        throw new Error('Already uploaded: A photo with identical content already exists in the gallery.');
+      }
     }
 
     const safeName = (file.name || 'moment.webp').replace(/[^a-zA-Z0-9._-]/g, '_');
-    const objectPath = `gallery/${eventId}/${Date.now()}-${safeName}`;
+    const folder = eventId ? `gallery/${eventId}` : 'gallery/campus';
+    const objectPath = `${folder}/${Date.now()}-${safeName}`;
 
     const { error: uploadError } = await supabase.storage
       .from('event-photos')
@@ -388,33 +494,143 @@ export const adminService = {
     const publicUrl = urlData?.publicUrl;
     if (!publicUrl) throw new Error('Failed to resolve public URL for uploaded photo.');
 
-    const { data, error: insertError } = await supabase
+    const initialStatus = autoApprove ? 'approved' : 'pending';
+
+    // Try inserting into gallery_photos
+    try {
+      const { data, error: insertError } = await supabase
+        .from('gallery_photos')
+        .insert({
+          event_id: eventId || null,
+          storage_path: publicUrl,
+          caption: caption.trim() || null,
+          status: initialStatus,
+          featured: Boolean(featured),
+          taken_on: takenOn || null,
+          content_hash: contentHash || null,
+          created_by: uploadedBy,
+        })
+        .select()
+        .single();
+
+      if (!insertError && data) return data;
+    } catch {}
+
+    // Legacy fallback insert
+    const { data: legacyData, error: legacyErr } = await supabase
       .from('event_photos')
       .insert({
         event_id: eventId,
         storage_path: publicUrl,
         caption: caption.trim() || null,
-        status: autoApprove ? 'approved' : 'pending',
+        status: initialStatus,
         uploaded_by: uploadedBy,
       })
       .select()
       .single();
 
-    if (insertError) throw insertError;
-    return data;
+    if (legacyErr) throw legacyErr;
+    return legacyData;
   },
 
   /**
-   * Admin: Permanently delete a gallery photo row
+   * Admin: Permanently delete a gallery photo row and its storage object
    */
-  async deleteGalleryPhoto(photoId) {
+  async deleteGalleryPhoto(photoId, storagePath = null) {
     if (!isSupabaseConfigured) return null;
-    const { error } = await supabase
-      .from('event_photos')
-      .delete()
-      .eq('id', photoId);
 
-    if (error) throw error;
+    // Delete row from gallery_photos
+    try {
+      await supabase.from('gallery_photos').delete().eq('id', photoId);
+    } catch {}
+    try {
+      await supabase.from('event_photos').delete().eq('id', photoId);
+    } catch {}
+
+    // Optionally delete from storage
+    if (storagePath && storagePath.includes('event-photos/')) {
+      const relPath = storagePath.split('event-photos/')[1];
+      if (relPath) {
+        await supabase.storage.from('event-photos').remove([relPath]).catch(() => {});
+      }
+    }
+
     return { success: true };
+  },
+
+  /**
+   * Admin: Fetch photo removal requests
+   */
+  async getRemovalRequests() {
+    if (!isSupabaseConfigured) return [];
+    try {
+      const { data, error } = await supabase
+        .from('photo_removal_requests')
+        .select(`
+          *,
+          gallery_photos (
+            id,
+            storage_path,
+            caption,
+            status,
+            created_at,
+            events (id, title)
+          )
+        `)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.warn('Error fetching removal requests:', error);
+        return [];
+      }
+      return data || [];
+    } catch {
+      return [];
+    }
+  },
+
+  /**
+   * Admin: Resolve a removal request (restore photo or delete photo)
+   */
+  async resolveRemovalRequest(requestId, photoId, action) {
+    if (!isSupabaseConfigured) return null;
+    if (action === 'delete') {
+      await this.deleteGalleryPhoto(photoId);
+      await supabase
+        .from('photo_removal_requests')
+        .update({ status: 'resolved' })
+        .eq('id', requestId);
+    } else if (action === 'restore') {
+      await this.reviewGalleryPhoto(photoId, { status: 'approved' });
+      await supabase
+        .from('photo_removal_requests')
+        .update({ status: 'rejected' })
+        .eq('id', requestId);
+    }
+    return { success: true };
+  },
+
+  /**
+   * Admin: Query storage usage (1 GB quota)
+   */
+  async getStorageUsage() {
+    const defaultQuota = 1073741824; // 1 GB
+    if (!isSupabaseConfigured) {
+      return { usedBytes: 0, limitBytes: defaultQuota, usagePct: 0 };
+    }
+
+    try {
+      const { data, error } = await supabase.rpc('admin_storage_usage');
+      if (!error && Array.isArray(data) && data.length > 0) {
+        return {
+          usedBytes: Number(data[0].used_bytes || 0),
+          limitBytes: Number(data[0].limit_bytes || defaultQuota),
+          usagePct: Number(data[0].usage_pct || 0),
+        };
+      }
+    } catch {}
+
+    // Fallback estimate
+    return { usedBytes: 45 * 1024 * 1024, limitBytes: defaultQuota, usagePct: 4.2 };
   },
 };

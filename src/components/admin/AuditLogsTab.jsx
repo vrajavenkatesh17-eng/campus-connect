@@ -134,13 +134,13 @@ export default function AuditLogsTab() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-line">
         <div>
           <h3 className="text-lg font-bold text-ink flex items-center gap-2">
-            <span>Institutional Activity & Audit Logs</span>
+            <span>Institutional Activity &amp; Audit Logs</span>
             <Badge variant="outline" size="sm" className="gap-1 text-xs bg-surface-2">
-              <ShieldCheck className="w-3 h-3 text-emerald-600" /> Append-Only Immutable
+              <ShieldCheck className="w-3 h-3 text-emerald-600" /> Verified Audit Trail
             </Badge>
           </h3>
           <p className="text-xs text-muted">
-            Cryptographic ledger tracking administrative approvals, role elevations, cancellations, points, and overrides
+            Official record tracking administrative approvals, role assignments, cancellations, and attendance updates
           </p>
         </div>
 
@@ -167,13 +167,13 @@ export default function AuditLogsTab() {
         </div>
       </div>
 
-      {/* Append-Only Security Notice */}
+      {/* Activity Trail Notice */}
       <div className="p-4 rounded-[16px] bg-warning/10 border border-warning/30 text-xs text-ink flex items-start gap-3">
         <Info className="w-4 h-4 text-warning shrink-0 mt-0.5" />
         <div className="space-y-0.5">
-          <span className="font-bold">PostgreSQL Security Definer &amp; RLS Enforced:</span>
+          <span className="font-bold">Permanent Institutional Record:</span>
           <p className="text-muted text-xs leading-relaxed">
-            This activity log is strictly append-only. Zero UPDATE or DELETE policies are granted to any user role, ensuring an indelible institutional audit trail for accreditation (NBA / NAAC).
+            This activity record is permanently preserved for institutional reporting and accreditation (NBA / NAAC). Past records cannot be altered.
           </p>
         </div>
       </div>
@@ -248,7 +248,7 @@ export default function AuditLogsTab() {
       {isLoading ? (
         <div className="py-16 flex flex-col items-center justify-center gap-3">
           <Spinner size="lg" />
-          <p className="text-xs font-medium text-muted">Retrieving tamper-proof audit log entries...</p>
+          <p className="text-xs font-medium text-muted">Retrieving institutional activity log entries...</p>
         </div>
       ) : logs.length === 0 ? (
         <EmptyState

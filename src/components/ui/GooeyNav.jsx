@@ -130,12 +130,20 @@ void main() {
 `;
 
 const parse = value => {
-  const match = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(value).trim());
+  let str = String(value || '').trim();
+  if (str.includes('var(') && typeof window !== 'undefined') {
+    const varName = str.match(/var\((--[^,\)]+)/)?.[1];
+    if (varName) {
+      const computed = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+      if (computed) str = computed;
+    }
+  }
+  const match = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(str);
   if (match) {
     const hex = match[1].length === 3 ? match[1].replace(/./g, digit => digit + digit) : match[1];
     return [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) / 255).concat(1);
   }
-  const rgba = /rgba?\(([^)]+)\)/i.exec(String(value));
+  const rgba = /rgba?\(([^)]+)\)/i.exec(str);
   if (rgba) {
     const parts = rgba[1].split(',').map(part => parseFloat(part));
     return [parts[0] / 255, parts[1] / 255, parts[2] / 255, parts[3] ?? 1];

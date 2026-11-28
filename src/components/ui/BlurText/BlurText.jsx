@@ -33,7 +33,7 @@ const SR_ONLY = {
 const PIECE_STYLE = { display: 'inline-block', willChange: 'transform, filter, opacity' };
 const WORD_STYLE = { display: 'inline-flex' };
 
-const blurTo = px => `blur(${Math.max(0, px)}px)`;
+const blurTo = px => (px <= 0 ? 'none' : `blur(${Math.max(0, px)}px)`);
 
 const buildEffect = (effect, direction, blur, distance) => {
   const [axis, sign] = AXES[direction] || AXES.top;

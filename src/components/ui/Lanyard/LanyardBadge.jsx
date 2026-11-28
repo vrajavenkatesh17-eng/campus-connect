@@ -153,12 +153,22 @@ export default function LanyardBadge({
   const staticBadge = (
     <div className={`flex flex-col items-center justify-center p-4 select-none ${className}`}>
       <div className="relative w-full max-w-[280px] sm:max-w-[320px] aspect-[1024/1440] rounded-[20px] overflow-hidden border border-line shadow-md group transition-transform duration-300 hover:scale-[1.02]">
-        {frontTextureUrl && (
+        {frontTextureUrl ? (
           <img
             src={frontTextureUrl}
             alt="Francis Xavier Engineering College Student ID Pass"
             className="w-full h-full object-contain"
           />
+        ) : (
+          <div className="w-full h-full bg-surface-2 animate-pulse flex flex-col justify-between p-6">
+            <div className="h-8 bg-line/60 rounded" />
+            <div className="w-16 h-16 rounded-full bg-line mx-auto" />
+            <div className="space-y-2">
+              <div className="h-4 bg-line rounded w-3/4 mx-auto" />
+              <div className="h-3 bg-line rounded w-1/2 mx-auto" />
+            </div>
+            <div className="h-8 bg-line/60 rounded" />
+          </div>
         )}
         <div className="absolute inset-0 ring-1 ring-inset ring-gold/20 pointer-events-none rounded-[20px]" />
       </div>

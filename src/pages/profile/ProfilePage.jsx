@@ -338,7 +338,7 @@ export default function ProfilePage() {
         setTestResult({
           status: 'BLOCKED',
           message: error.message || 'Database rejected direct role update.',
-          details: error.details || error.hint || 'Server-side trigger/RLS enforced.',
+          details: error.details || error.hint || 'Server security check enforced.',
         });
         showToast('Server blocked unauthorized role update (Expected Behavior)', 'info');
       } else {
@@ -623,65 +623,67 @@ export default function ProfilePage() {
             </Card>
           </form>
 
-          {/* Security Verification Panel */}
-          <Card className="border-line">
-            <CardHeader className="bg-surface-2/70">
-              <div className="flex items-center gap-2 text-ink font-semibold">
-                <Shield className="w-5 h-5 text-primary" />
-                <CardTitle>Role Immutability Verification (Security Rule 4)</CardTitle>
-              </div>
-              <CardDescription className="text-xs">
-                Test the database server-side trigger <code className="bg-surface-2 px-1 rounded text-xs font-mono text-ink">trg_prevent_role_tampering</code> by attempting a direct client-side privilege escalation to &quot;admin&quot;.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-xs text-muted leading-relaxed">
-                In Campus Connect, client applications can never alter the <code className="font-mono font-semibold text-ink">role</code> column. Role elevation can only be executed by authorized administrators through a <code className="font-mono font-semibold text-ink">SECURITY DEFINER</code> RPC transaction.
-              </p>
+          {/* Security Verification Panel (Development Only) */}
+          {import.meta.env.DEV && (
+            <Card className="border-line">
+              <CardHeader className="bg-surface-2/70">
+                <div className="flex items-center gap-2 text-ink font-semibold">
+                  <Shield className="w-5 h-5 text-primary" />
+                  <CardTitle>Role Verification (Development Only)</CardTitle>
+                </div>
+                <CardDescription className="text-xs">
+                  Development check: verify role cannot be modified directly from client.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-xs text-muted leading-relaxed">
+                  In Campus Connect, client applications can never alter the <code className="font-mono font-semibold text-ink">role</code> column. Role elevation can only be executed by authorized administrators.
+                </p>
 
-              <div className="pt-1">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  icon={Bug}
-                  onClick={handleTestRoleTampering}
-                  isLoading={isTestingTamper}
-                >
-                  Simulate Direct Client Hack (Attempt Role: &quot;admin&quot;)
-                </Button>
-              </div>
+                <div className="pt-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    icon={Bug}
+                    onClick={handleTestRoleTampering}
+                    isLoading={isTestingTamper}
+                  >
+                    Test Role Privilege Check
+                  </Button>
+                </div>
 
-              {testResult && (
-                <div
-                  className={`p-4 rounded-xl border text-xs space-y-1.5 ${
-                    testResult.status === 'BLOCKED'
-                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
-                      : 'bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-400'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 font-bold text-sm">
-                    {testResult.status === 'BLOCKED' ? (
-                      <>
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                        <span>Security Passed: Blocked by Database Trigger</span>
-                      </>
-                    ) : (
-                      <>
-                        <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400" />
-                        <span>Security Failed!</span>
-                      </>
+                {testResult && (
+                  <div
+                    className={`p-4 rounded-xl border text-xs space-y-1.5 ${
+                      testResult.status === 'BLOCKED'
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
+                        : 'bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-400'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 font-bold text-sm">
+                      {testResult.status === 'BLOCKED' ? (
+                        <>
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                          <span>Security Passed: Action Blocked</span>
+                        </>
+                      ) : (
+                        <>
+                          <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400" />
+                          <span>Security Failed!</span>
+                        </>
+                      )}
+                    </div>
+                    <p className="font-mono text-xs bg-surface p-2 rounded border border-current/20 break-all">
+                      {testResult.message}
+                    </p>
+                    {testResult.details && (
+                      <p className="text-xs opacity-80">{testResult.details}</p>
                     )}
                   </div>
-                  <p className="font-mono text-xs bg-surface p-2 rounded border border-current/20 break-all">
-                    {testResult.message}
-                  </p>
-                  {testResult.details && (
-                    <p className="text-xs opacity-80">{testResult.details}</p>
-                  )}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                )}
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
 

@@ -115,7 +115,7 @@ export default function TermsPage() {
                 Participation certificates and reward points are issued autonomously upon verified attendance check-in and submission of required session feedback (where mandated by platform settings).
               </p>
               <p>
-                Each certificate carries an official 12-character Crockford Base32 credential identifier (<span className="font-mono text-ink">XXXX-XXXX-XXXX</span>) registered in the college credential database. Certificates are tamper-evident and can be validated by external employers via the public verification registry at <span className="font-mono text-ink">/verify</span>.
+                Each certificate carries an official 12-character Crockford Base32 credential identifier (<span className="font-mono text-ink">XXXX-XXXX-XXXX</span>) registered in the college credential database. Certificates are officially verified and can be validated by external employers via the public verification registry at <span className="font-mono text-ink">/verify</span>.
               </p>
             </div>
           </section>

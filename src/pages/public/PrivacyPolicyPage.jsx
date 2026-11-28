@@ -133,7 +133,7 @@ export default function PrivacyPolicyPage() {
                   <span>Points, Feedback & Certificates</span>
                 </div>
                 <p className="text-xs text-muted leading-relaxed">
-                  Skill reward points ledger, event feedback ratings, and cryptographically registered digital certificates of participation.
+                  Skill reward points ledger, event feedback ratings, and officially registered digital certificates of participation.
                 </p>
               </div>
             </div>
@@ -161,7 +161,7 @@ export default function PrivacyPolicyPage() {
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                  <span>Cryptographic attendance verification via time-limited rotating QR codes.</span>
+                  <span>Live attendance verification via time-limited rotating QR codes.</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
@@ -255,7 +255,7 @@ export default function PrivacyPolicyPage() {
               <div className="p-4 rounded-[16px] bg-surface border border-line space-y-1.5">
                 <span className="font-semibold text-ink text-sm block">Supabase Inc.</span>
                 <p className="text-xs text-muted">
-                  PostgreSQL database hosting, Row Level Security, and encrypted cloud asset storage.
+                  Secure institutional database hosting and encrypted cloud asset storage.
                 </p>
               </div>
               <div className="p-4 rounded-[16px] bg-surface border border-line space-y-1.5">

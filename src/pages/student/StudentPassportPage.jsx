@@ -262,7 +262,7 @@ export default function StudentPassportPage() {
               {certificates.length}
             </span>
             <p className="text-xs text-muted font-medium">
-              Tamper-evident certificates with cryptographic QR validation
+              Official certificates with verified QR validation
             </p>
           </div>
           <Link to="/student/certificates">

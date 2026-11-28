@@ -344,7 +344,7 @@ export default function StudentScanPage() {
           {scannerState === 'verifying' && (
             <div className="absolute inset-0 bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center text-white space-y-3">
               <Spinner size="lg" />
-              <p className="font-semibold text-base">Verifying Cryptographic QR...</p>
+              <p className="font-semibold text-base">Verifying QR Code...</p>
               <p className="text-xs text-neutral-400">Validating time window and registration record</p>
             </div>
           )}
@@ -358,7 +358,7 @@ export default function StudentScanPage() {
               <div>
                 <h3 className="text-xl font-bold font-serif text-white">Attendance Marked!</h3>
                 <p className="text-xs text-emerald-200 mt-1">
-                  Your participation is cryptographically recorded.
+                  Your participation is officially recorded.
                 </p>
               </div>
               <div className="flex flex-col gap-2 w-full pt-2">

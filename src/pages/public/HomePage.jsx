@@ -227,8 +227,8 @@ export default function HomePage() {
     {
       id: 'certificates',
       label: 'Verified Credentials',
-      title: 'Tamper-Proof Certificates',
-      description: 'Cryptographically signed digital certificates instantly downloadable and verifiable by third parties.',
+      title: 'Verified Digital Certificates',
+      description: 'Official digital certificates instantly downloadable and verifiable with a QR code.',
       icon: <FileCheck2 className="w-5 h-5 text-primary" />,
       colSpan: 1,
       rowSpan: 1,
@@ -254,8 +254,8 @@ export default function HomePage() {
     {
       id: 'security',
       label: 'Institutional Governance',
-      title: 'Role-Based Row Security',
-      description: 'Strict PostgreSQL server-side row level security enforcing student, faculty, and admin policies.',
+      title: 'Role-Based Access Control',
+      description: 'Protected institutional workflows ensuring students, faculty, and administrators access only authorized tools.',
       icon: <ShieldCheck className="w-5 h-5 text-primary" />,
       colSpan: 1,
       rowSpan: 1,
@@ -369,7 +369,7 @@ export default function HomePage() {
             {/* Static Subtitle */}
             <p className="text-base sm:text-lg text-muted max-w-2xl leading-relaxed">
               The autonomous guest lecture management and experiential learning platform. Built for
-              seamless seat reservations, live rotating QR attendance, earned activity points, and tamper-proof digital credentials.
+              seamless seat reservations, live rotating QR attendance, earned activity points, and verified digital credentials.
             </p>
           </div>
 
@@ -554,7 +554,7 @@ export default function HomePage() {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
           <ScrollReveal>
             <p className="font-serif text-xl sm:text-2xl text-ink leading-relaxed">
-              Every workshop, symposium, and guest lecture at Francis Xavier Engineering College is verified from seat reservation to QR attendance and cryptographic credentialing.
+              Every workshop, symposium, and guest lecture at Francis Xavier Engineering College is verified from seat reservation to QR attendance and official certificate issuance.
             </p>
           </ScrollReveal>
         </div>
@@ -583,7 +583,7 @@ export default function HomePage() {
               Architected for Academic Rigor
             </h2>
             <p className="text-sm sm:text-base text-muted">
-              Every workflow is engineered around compliance, cryptographic integrity, and institutional accountability.
+              Every workflow is engineered around compliance, verifiable integrity, and institutional accountability.
             </p>
           </div>
 
@@ -652,7 +652,7 @@ export default function HomePage() {
               {
                 step: '04',
                 title: 'Download Certificate',
-                desc: 'Receive digitally signed PDF credentials with tamper-proof validation hashes for career placement.',
+                desc: 'Receive official PDF credentials verifiable with a QR code for career placement.',
                 icon: FileCheck2,
               },
             ].map((st, idx) => {
@@ -702,21 +702,21 @@ export default function HomePage() {
               Verify Certificate Authenticity
             </h2>
             <p className="text-sm text-muted max-w-lg mx-auto">
-              Enter the unique 8-character certificate code to verify cryptographic authenticity directly against the college database.
+              Enter the 12-character certificate code to verify authenticity directly against the college database.
             </p>
           </div>
 
           <form onSubmit={handleVerifySubmit} className="flex flex-col items-center gap-6">
             <div className="flex flex-col items-center gap-2">
               <AppCodeInput
-                length={8}
+                length={12}
                 value={verifyCode}
                 onChange={(val) => setVerifyCode(val)}
                 aria-label="Certificate Verification Code"
                 className="justify-center"
               />
               <span className="text-xs text-muted">
-                Format: 8-character alphanumeric code printed on the official certificate
+                Format: 12-character code printed on the official certificate (XXXX-XXXX-XXXX)
               </span>
             </div>
 
@@ -750,7 +750,7 @@ export default function HomePage() {
       {/* 9. CLOSING CALL-TO-ACTION */}
       <section className="py-16 sm:py-24 bg-bg">
         <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[24px] bg-primary text-on-primary p-8 sm:p-14 text-center shadow-md">
+          <div className="relative overflow-hidden rounded-[24px] bg-navy-deep text-on-primary border border-line p-8 sm:p-14 text-center shadow-md">
             <div className="relative z-10 max-w-2xl mx-auto space-y-6">
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface border border-line text-xs font-semibold uppercase tracking-wider text-ink select-none shadow-xs">
                 <img
@@ -765,15 +765,15 @@ export default function HomePage() {
               <h2 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-on-primary">
                 Empowering Next-Generation Engineers & Industry Collaborations
               </h2>
-              <p className="text-sm sm:text-base text-on-primary max-w-xl mx-auto leading-relaxed">
+              <p className="text-sm sm:text-base text-on-primary/90 max-w-xl mx-auto leading-relaxed">
                 Connect with world-class industry experts, expand your engineering knowledge, and build an accredited digital portfolio.
               </p>
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link to="/login" className="w-full sm:w-auto">
                   <AppButton
-                    variant="secondary"
+                    variant="primary"
                     size="lg"
-                    className="w-full sm:w-auto bg-surface text-ink hover:bg-surface-2 border-0 shadow-sm"
+                    className="w-full sm:w-auto shadow-sm"
                   >
                     Sign In with College ID
                   </AppButton>

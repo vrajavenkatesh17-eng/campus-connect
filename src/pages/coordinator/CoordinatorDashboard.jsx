@@ -47,6 +47,9 @@ import {
   Ban,
   ArrowRight,
   ExternalLink,
+  Award,
+  MessageSquare,
+  Image as ImageIcon,
 } from 'lucide-react';
 
 export default function CoordinatorDashboard() {
@@ -111,12 +114,16 @@ export default function CoordinatorDashboard() {
     return Math.round(sumRates / concluded.length);
   }, [events]);
 
-  // Derive the next event for the coordinator
+  // Derive the next event for the coordinator (strictly upcoming or live)
   const nextCoordinatorEvent = useMemo(() => {
     const upcoming = events
-      .filter((e) => e.status === 'approved' && new Date(e.start_time) > new Date())
+      .filter(
+        (e) =>
+          (e.status === 'approved' || e.status === 'live') &&
+          new Date(e.end_time || e.start_time) > new Date()
+      )
       .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
-    return upcoming[0] || events[0] || null;
+    return upcoming[0] || null;
   }, [events]);
 
   // Countdown for Next Scheduled Event
@@ -265,9 +272,13 @@ export default function CoordinatorDashboard() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <Card className="p-4 bg-surface border-line shadow-xs">
             <p className="text-xs uppercase tracking-wider text-muted font-semibold">My Events</p>
-            <p className="text-3xl font-extrabold text-ink tabular-nums mt-1.5 mb-1">
-              <Counter value={totalEvents} />
-            </p>
+            {isLoading ? (
+              <div className="h-9 w-16 bg-line/60 rounded animate-pulse mt-1.5 mb-1" />
+            ) : (
+              <p className="text-3xl font-extrabold text-ink tabular-nums mt-1.5 mb-1">
+                <Counter value={totalEvents} />
+              </p>
+            )}
             <p className="text-xs text-muted font-normal">
               {approvedEvents} approved • {pendingEvents} pending
             </p>
@@ -275,31 +286,43 @@ export default function CoordinatorDashboard() {
 
           <Card className="p-4 bg-surface border-line shadow-xs">
             <p className="text-xs uppercase tracking-wider text-muted font-semibold">Pending Approval</p>
-            <p className="text-3xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums mt-1.5 mb-1">
-              <Counter value={pendingEvents} />
-            </p>
+            {isLoading ? (
+              <div className="h-9 w-16 bg-line/60 rounded animate-pulse mt-1.5 mb-1" />
+            ) : (
+              <p className="text-3xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums mt-1.5 mb-1">
+                <Counter value={pendingEvents} />
+              </p>
+            )}
             <p className="text-xs text-muted font-normal">Awaiting administrative clearance</p>
           </Card>
 
           <Card className="p-4 bg-surface border-line shadow-xs">
             <p className="text-xs uppercase tracking-wider text-muted font-semibold">Total Registrations</p>
-            <p className="text-3xl font-extrabold text-primary tabular-nums mt-1.5 mb-1">
-              <Counter value={totalRegistrations} />
-            </p>
+            {isLoading ? (
+              <div className="h-9 w-16 bg-line/60 rounded animate-pulse mt-1.5 mb-1" />
+            ) : (
+              <p className="text-3xl font-extrabold text-primary tabular-nums mt-1.5 mb-1">
+                <Counter value={totalRegistrations} />
+              </p>
+            )}
             <p className="text-xs text-muted font-normal">Confirmed student seats</p>
           </Card>
 
           <Card className="p-4 bg-surface border-line shadow-xs">
             <p className="text-xs uppercase tracking-wider text-muted font-semibold">Average Attendance</p>
-            <p className="text-3xl font-extrabold text-success tabular-nums mt-1.5 mb-1">
-              <Counter value={avgAttendanceRate} />%
-            </p>
+            {isLoading ? (
+              <div className="h-9 w-16 bg-line/60 rounded animate-pulse mt-1.5 mb-1" />
+            ) : (
+              <p className="text-3xl font-extrabold text-success tabular-nums mt-1.5 mb-1">
+                <Counter value={avgAttendanceRate} />%
+              </p>
+            )}
             <p className="text-xs text-muted font-normal">From verified check-in records</p>
           </Card>
         </div>
 
         {/* S-G Next Event Card with Poster, Counter Countdown & AppSeatGauge */}
-        {nextCoordinatorEvent && (
+        {nextCoordinatorEvent ? (
           <div className="p-6 rounded-[20px] bg-surface border border-line shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-line/60">
               <div className="flex items-center gap-2">
@@ -401,6 +424,23 @@ export default function CoordinatorDashboard() {
                 />
               </div>
             </div>
+          </div>
+        ) : (
+          <div className="p-8 rounded-[20px] bg-surface border border-line shadow-xs text-center space-y-4">
+            <div className="w-12 h-12 rounded-full bg-primary-soft text-primary flex items-center justify-center mx-auto">
+              <Calendar className="w-6 h-6" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-base font-bold text-ink">No upcoming events</h3>
+              <p className="text-xs text-muted max-w-sm mx-auto">
+                You have no live or upcoming scheduled sessions at this time.
+              </p>
+            </div>
+            <Link to="/coordinator/events/new">
+              <Button variant="primary" size="sm" icon={PlusCircle}>
+                Propose event
+              </Button>
+            </Link>
           </div>
         )}
           </>
@@ -602,6 +642,34 @@ export default function CoordinatorDashboard() {
                                       <Users className="w-3.5 h-3.5 text-muted" />
                                       <span>Registered List ({reg})</span>
                                     </Link>
+                                    {state === 'completed' && (
+                                      <>
+                                        <Link
+                                          to={`/events/${evt.id}#certificates`}
+                                          className="flex items-center gap-2 px-3 py-2 rounded-[8px] text-xs font-medium text-ink hover:bg-surface-2 transition-colors"
+                                          onClick={() => setOpenMenuEventId(null)}
+                                        >
+                                          <Award className="w-3.5 h-3.5 text-muted" />
+                                          <span>Awards & Certificates</span>
+                                        </Link>
+                                        <Link
+                                          to={`/events/${evt.id}#feedback`}
+                                          className="flex items-center gap-2 px-3 py-2 rounded-[8px] text-xs font-medium text-ink hover:bg-surface-2 transition-colors"
+                                          onClick={() => setOpenMenuEventId(null)}
+                                        >
+                                          <MessageSquare className="w-3.5 h-3.5 text-muted" />
+                                          <span>Event Feedback</span>
+                                        </Link>
+                                        <Link
+                                          to={`/gallery?event=${evt.id}`}
+                                          className="flex items-center gap-2 px-3 py-2 rounded-[8px] text-xs font-medium text-ink hover:bg-surface-2 transition-colors"
+                                          onClick={() => setOpenMenuEventId(null)}
+                                        >
+                                          <ImageIcon className="w-3.5 h-3.5 text-muted" />
+                                          <span>Moments & Photos</span>
+                                        </Link>
+                                      </>
+                                    )}
                                     {state !== 'completed' && (
                                       <Link
                                         to={`/coordinator/events/${evt.id}/edit`}
@@ -683,6 +751,13 @@ export default function CoordinatorDashboard() {
                             >
                               Launch QR
                             </Button>
+                          )}
+                          {state === 'completed' && (
+                            <Link to={`/events/${evt.id}/attendance`}>
+                              <Button variant="secondary" size="sm" className="h-8 text-xs">
+                                Roster
+                              </Button>
+                            </Link>
                           )}
                           <Link to={`/events/${evt.id}`}>
                             <Button variant="outline" size="sm" className="h-8 text-xs">

@@ -1,9 +1,10 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Images } from 'lucide-react';
-import { usePublicGallery } from '../../hooks/usePublicGallery';
+import { ArrowRight, Images, Sparkles } from 'lucide-react';
+import { usePublicGallery, usePublicGalleryPeriods } from '../../hooks/usePublicGallery';
 import BlurText from '../ui/BlurText/BlurText';
 import AppButton from '../app/AppButton';
+import Badge from '../common/Badge';
 import { Reveal } from '../motion/Reveal';
 
 const FlexCarousel = React.lazy(() => import('../ui/FlexCarousel/FlexCarousel'));
@@ -31,18 +32,27 @@ function ScrollSnapFallback({ items }) {
       {items.map((item, idx) => (
         <article
           key={item.id || `${item.src}-${idx}`}
-          className="snap-center shrink-0 w-[280px] sm:w-[340px] flex flex-col rounded-[14px] border border-line bg-surface overflow-hidden shadow-xs"
+          className="snap-center shrink-0 w-[280px] sm:w-[340px] flex flex-col rounded-[14px] border border-line bg-surface overflow-hidden shadow-xs relative"
         >
-          <div className="w-full aspect-[4/3] bg-surface-2 overflow-hidden">
+          <div className="w-full aspect-[4/3] bg-surface-2 overflow-hidden relative">
             <img
               src={item.src}
               alt={item.alt || item.title || 'Campus event moment'}
               width={400}
               height={300}
               loading="lazy"
-              crossOrigin="anonymous"
               className="w-full h-full object-cover"
             />
+            {item.isNew && (
+              <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-primary text-on-primary text-[12px] font-bold shadow-xs">
+                New
+              </span>
+            )}
+            {item.featured && (
+              <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[12px] font-bold shadow-xs">
+                Featured
+              </span>
+            )}
           </div>
           <div className="p-3.5 text-ink">
             <h3 className="text-sm font-semibold line-clamp-1">{item.title}</h3>
@@ -57,7 +67,10 @@ function ScrollSnapFallback({ items }) {
 }
 
 export default function MomentsSection({ className = '' }) {
-  const { data: items = [], isLoading } = usePublicGallery();
+  const [selectedPeriod, setSelectedPeriod] = useState(null); // null = "Latest"
+  const { data: periods = [] } = usePublicGalleryPeriods();
+  const { data: items = [], isLoading } = usePublicGallery(selectedPeriod);
+
   const containerRef = useRef(null);
   const [isNearViewport, setIsNearViewport] = useState(false);
   const [canUseWebGL2, setCanUseWebGL2] = useState(false);
@@ -124,6 +137,37 @@ export default function MomentsSection({ className = '' }) {
             </Link>
           </div>
         </Reveal>
+
+        {/* Dynamic Academic Year Period Chips */}
+        {periods.length > 0 && (
+          <div
+            className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none"
+            role="tablist"
+            aria-label="Moments academic periods"
+          >
+            <AppButton
+              variant={selectedPeriod === null ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={() => setSelectedPeriod(null)}
+              className="rounded-full text-xs shrink-0"
+              aria-selected={selectedPeriod === null}
+            >
+              Latest
+            </AppButton>
+            {periods.map((p) => (
+              <AppButton
+                key={p.period}
+                variant={selectedPeriod === p.period ? 'primary' : 'secondary'}
+                size="sm"
+                onClick={() => setSelectedPeriod(p.period)}
+                className="rounded-full text-xs shrink-0"
+                aria-selected={selectedPeriod === p.period}
+              >
+                AY {p.period}
+              </AppButton>
+            ))}
+          </div>
+        )}
 
         {/* Reserved height wrapper prevents layout shift */}
         <div

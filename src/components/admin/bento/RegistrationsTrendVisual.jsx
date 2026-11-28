@@ -180,6 +180,15 @@ export default function RegistrationsTrendVisual({ monthlyData = [], eventData =
 
   // Case 1: Below 3 data points (0, 1, or 2 data points)
   if (!hasTrendCurve) {
+    if (totalRegistrations === 0 && safeEvents.length === 0) {
+      return (
+        <div className="w-full h-full flex flex-col items-center justify-center text-center p-4 select-none">
+          <p className="text-sm font-semibold text-muted">Not enough data yet</p>
+          <p className="text-xs text-muted/80 mt-1">Registrations will appear once students enroll in upcoming sessions.</p>
+        </div>
+      );
+    }
+
     const maxCount = Math.max(...safeEvents.map((e) => e.count), 1);
 
     return (
@@ -212,7 +221,7 @@ export default function RegistrationsTrendVisual({ monthlyData = [], eventData =
                 <div
                   key={idx}
                   className="flex flex-col items-center justify-end w-[44px] max-w-[44px] h-full"
-                  title={`${evt.title}: ${evt.count} registrations`}
+                  title={`${evt.title.length > 25 ? evt.title.slice(0, 22) + '...' : evt.title}: ${evt.count} registrations`}
                 >
                   <span className="text-xs font-bold text-ink mb-1 tabular-nums">
                     {evt.count}

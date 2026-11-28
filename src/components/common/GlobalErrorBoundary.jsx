@@ -73,7 +73,7 @@ export default class GlobalErrorBoundary extends React.Component {
                   size="md"
                   onClick={this.handleGoHome}
                   icon={Home}
-                  className="w-full sm:w-auto"
+                  className="w-full sm:w-auto whitespace-nowrap"
                 >
                   Back to home
                 </Button>
@@ -83,20 +83,20 @@ export default class GlobalErrorBoundary extends React.Component {
                   size="md"
                   onClick={this.handleReload}
                   icon={RefreshCw}
-                  className="w-full sm:w-auto"
+                  className="w-full sm:w-auto whitespace-nowrap"
                 >
                   Retry
                 </Button>
 
                 <a
                   href={`mailto:${supportEmail}?subject=${mailtoSubject}&body=${mailtoBody}`}
-                  className="w-full sm:w-auto"
+                  className="w-full sm:w-auto inline-flex justify-center shrink-0"
                 >
                   <Button
                     variant="ghost"
                     size="md"
                     icon={Mail}
-                    className="w-full sm:w-auto"
+                    className="w-full sm:w-auto whitespace-nowrap shrink-0"
                   >
                     Report a problem
                   </Button>

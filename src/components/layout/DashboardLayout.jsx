@@ -65,9 +65,16 @@ export default function DashboardLayout({ children, title, subtitle, actions }) 
         .select('id', { count: 'exact', head: true })
         .eq('status', 'pending'),
       supabase
-        .from('event_photos')
+        .from('gallery_photos')
         .select('id', { count: 'exact', head: true })
-        .eq('status', 'pending'),
+        .eq('status', 'pending')
+        .then((res) => {
+          if (!res.error && res.count !== null && res.count !== undefined) return res;
+          return supabase.from('event_photos').select('id', { count: 'exact', head: true }).eq('status', 'pending');
+        })
+        .catch(() =>
+          supabase.from('event_photos').select('id', { count: 'exact', head: true }).eq('status', 'pending')
+        ),
     ])
       .then(([reqRes, evtRes, photoRes]) => {
         if (isMounted) {
@@ -104,9 +111,13 @@ export default function DashboardLayout({ children, title, subtitle, actions }) 
           title: 'Overview',
           items: [
             {
+              label: 'Overview',
+              path: '/admin',
+              icon: LayoutDashboard,
+            },
+            {
               label: 'Analytics & KPIs',
               path: '/admin/analytics',
-              aliases: ['/admin'],
               icon: BarChart3,
             },
           ],
@@ -227,8 +238,12 @@ export default function DashboardLayout({ children, title, subtitle, actions }) 
   const isItemActive = (item) => {
     const current = location.pathname;
     if (current === item.path) return true;
-    if (item.aliases && item.aliases.includes(current)) return true;
-    if (item.path !== '/' && item.path !== '/admin' && current.startsWith(item.path + '/')) {
+    if (item.aliases) {
+      for (const alias of item.aliases) {
+        if (current === alias || current.startsWith(alias + '/')) return true;
+      }
+    }
+    if (item.path !== '/' && item.path !== '/admin' && item.path !== '/coordinator' && current.startsWith(item.path + '/')) {
       return true;
     }
     return false;

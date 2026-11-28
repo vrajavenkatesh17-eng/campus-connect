@@ -37,7 +37,7 @@ const STEPS = [
     step: '04',
     title: 'Instant Verified Digital Certificate',
     description:
-      'Download your cryptographically signed institutional certificate in vector-crisp A4 format with an immutable 8-character verification QR code.',
+      'Download your official institutional certificate in vector-crisp A4 format, verifiable with a QR code and a 12-character verification code.',
     icon: ShieldCheck,
     badge: 'Step 4: Credential',
     accent: 'border-l-gold',
@@ -73,7 +73,7 @@ export default function HowItWorksSection({ className = '' }) {
                   />
                 </h2>
                 <p className="text-sm text-muted leading-relaxed max-w-md">
-                  From official Google authentication to verified cryptographic certificate generation, every step is automated, auditable, and tamper-proof.
+                  From official Google authentication to verified digital certificate generation, every step is automated, seamless, and verified with a QR code.
                 </p>
               </div>
 

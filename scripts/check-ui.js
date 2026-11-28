@@ -141,6 +141,17 @@ const VIOLATIONS = [
       return purgedHex.test(line) || purgedWords.test(line);
     },
   },
+  {
+    id: 'forbidden-jargon-copy',
+    name: 'Implementation jargon in UI text (PostgreSQL, RLS, Security Definer, trg_, etc.)',
+    test: (line, content, filePath) => {
+      if (!filePath || (!filePath.endsWith('.jsx') && !filePath.endsWith('.tsx'))) return false;
+      const trimmed = line.trim();
+      if (trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*')) return false;
+      const forbidden = /(\bPostgreSQL\b|\bRLS\b|\bSecurity Definer\b|\btrg_[a-z0-9_]*\b|\bSecurity Rule \d\b|\bcryptographically signed\b|\btamper-proof\b|\bmilitary-grade\b)/i;
+      return forbidden.test(line);
+    },
+  },
 ];
 
 const files = getAllFiles(srcDir);
@@ -155,7 +166,7 @@ for (const file of files) {
 
   lines.forEach((line, index) => {
     for (const rule of VIOLATIONS) {
-      if (rule.test(line, content)) {
+      if (rule.test(line, content, file)) {
         totalViolations++;
         report.push({
           file: path.relative(rootDir, file),

@@ -14,12 +14,14 @@ import Modal from '../../components/common/Modal';
 import Select from '../../components/common/Select';
 import Textarea from '../../components/common/Textarea';
 import EmptyState from '../../components/common/EmptyState';
+import Spinner from '../../components/common/Spinner';
 const AdminAnalyticsBento = React.lazy(() => import('../../components/admin/bento/AdminAnalyticsBento'));
 import BentoSkeleton from '../../components/admin/bento/BentoSkeleton';
 import FeedbackReportsTab from '../../components/admin/FeedbackReportsTab';
 import AuditLogsTab from '../../components/admin/AuditLogsTab';
 import SettingsTab from '../../components/admin/SettingsTab';
 import AllowlistPanel from '../../components/admin/AllowlistPanel';
+import AdminGalleryTab from '../../components/admin/AdminGalleryTab';
 import AdminGalleryUploadPanel from '../../components/admin/AdminGalleryUploadPanel';
 import RoleWelcomeDesk from '../../components/common/RoleWelcomeDesk';
 import AppSegmented from '../../components/app/AppSegmented';
@@ -64,6 +66,7 @@ export default function AdminDashboard() {
 
   // Synchronize active tab with current URL route
   const getTabFromPath = useCallback(() => {
+    if (location.pathname === '/admin' || location.pathname === '/admin/') return 'home';
     if (location.pathname.startsWith('/admin/analytics')) return 'analytics';
     if (location.pathname.startsWith('/admin/users')) return 'users';
     if (location.pathname.startsWith('/admin/requests')) return 'users'; // unified in User Management
@@ -73,7 +76,7 @@ export default function AdminDashboard() {
     if (location.pathname.startsWith('/admin/feedback')) return 'feedback';
     if (location.pathname.startsWith('/admin/logs')) return 'logs';
     if (location.pathname.startsWith('/admin/settings')) return 'settings';
-    return 'analytics'; // default
+    return 'home';
   }, [location.pathname]);
 
   const [activeTab, setActiveTab] = useState(getTabFromPath());
@@ -963,12 +966,89 @@ export default function AdminDashboard() {
           </div>
         )}
 
+        {/* Tab 0: Admin Home Overview (Welcome Desk + 3 Quick Cards + MomentsSection) */}
+        {activeTab === 'home' && (
+          <div className="space-y-8">
+            <RoleWelcomeDesk />
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* Quick Card 1: Coordinator Approvals */}
+              <Card className="p-6 bg-surface border-line shadow-xs flex flex-col justify-between space-y-4">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted">
+                      Faculty Approvals
+                    </span>
+                    <Badge variant={coordinatorRequests.filter((r) => r.status === 'pending').length > 0 ? 'warning' : 'neutral'} size="sm">
+                      {coordinatorRequests.filter((r) => r.status === 'pending').length} pending
+                    </Badge>
+                  </div>
+                  <h3 className="text-lg font-bold text-ink">Coordinator Clearance</h3>
+                  <p className="text-xs text-muted leading-relaxed">
+                    Review and authorize faculty requests to access event management tools.
+                  </p>
+                </div>
+                <Link to="/admin/users" className="pt-2">
+                  <Button variant="secondary" size="sm" className="w-full text-xs">
+                    Manage Coordinators
+                  </Button>
+                </Link>
+              </Card>
+
+              {/* Quick Card 2: Event Proposals */}
+              <Card className="p-6 bg-surface border-line shadow-xs flex flex-col justify-between space-y-4">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted">
+                      Event Governance
+                    </span>
+                    <Badge variant={pendingEvents.length > 0 ? 'warning' : 'neutral'} size="sm">
+                      {pendingEvents.length} pending
+                    </Badge>
+                  </div>
+                  <h3 className="text-lg font-bold text-ink">Event Proposals</h3>
+                  <p className="text-xs text-muted leading-relaxed">
+                    Review submitted workshop and keynote proposals with venue overlap checks.
+                  </p>
+                </div>
+                <Link to="/admin/events" className="pt-2">
+                  <Button variant="primary" size="sm" className="w-full text-xs">
+                    Review Proposals
+                  </Button>
+                </Link>
+              </Card>
+
+              {/* Quick Card 3: Moments Gallery */}
+              <Card className="p-6 bg-surface border-line shadow-xs flex flex-col justify-between space-y-4">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted">
+                      Campus Visuals
+                    </span>
+                    <Badge variant="primary" size="sm">
+                      Active
+                    </Badge>
+                  </div>
+                  <h3 className="text-lg font-bold text-ink">Public Gallery</h3>
+                  <p className="text-xs text-muted leading-relaxed">
+                    Curate and feature campus moments across academic years with 1 GB storage quota.
+                  </p>
+                </div>
+                <Link to="/admin/gallery" className="pt-2">
+                  <Button variant="secondary" size="sm" className="w-full text-xs">
+                    Open Gallery Hub
+                  </Button>
+                </Link>
+              </Card>
+            </div>
+
+            <MomentsSection />
+          </div>
+        )}
+
         {/* Tab 4: Analytics & Institutional Reports */}
         {activeTab === 'analytics' && (
           <div className="space-y-8">
-            {(location.pathname === '/admin' || location.pathname === '/admin/') && (
-              <RoleWelcomeDesk />
-            )}
             <React.Suspense fallback={<BentoSkeleton />}>
               <AdminAnalyticsBento
                 coordinatorRequestsCount={
@@ -976,136 +1056,15 @@ export default function AdminDashboard() {
                 }
               />
             </React.Suspense>
-            <MomentsSection />
           </div>
         )}
 
         {/* Tab 5: Public Gallery Moments Review */}
         {activeTab === 'gallery' && (
-          <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-line">
-              <div>
-                <h3 className="text-base font-bold text-ink">Public Gallery Moments Review</h3>
-                <p className="text-xs text-muted">
-                  Upload official photos (auto-approved) or review coordinator uploads for the public moments carousel &amp; /gallery.
-                </p>
-              </div>
-              <AppSegmented
-                options={[
-                  { value: 'pending', label: 'Pending Review' },
-                  { value: 'approved', label: 'Approved' },
-                  { value: 'rejected', label: 'Rejected' },
-                  { value: 'all', label: 'All Photos' },
-                ]}
-                value={galleryFilter}
-                onChange={setGalleryFilter}
-              />
-            </div>
-
-            <AdminGalleryUploadPanel
-              events={allEvents}
-              currentUserId={currentUser?.id}
-              onUploadComplete={loadGalleryPhotos}
-            />
-
-            {isGalleryLoading ? (
-              <div className="py-20 flex flex-col items-center justify-center gap-3">
-                <Spinner size="lg" />
-                <p className="text-xs text-muted">Loading event photos...</p>
-              </div>
-            ) : galleryPhotos.length === 0 ? (
-              <EmptyState
-                icon={ImageIcon}
-                title="No Photos Found"
-                description={`No event photos found matching filter "${galleryFilter}".`}
-              />
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {galleryPhotos.map((photo) => (
-                  <Card key={photo.id} className="overflow-hidden border-line flex flex-col justify-between">
-                    <div className="space-y-3">
-                      <div className="relative aspect-video w-full bg-surface-2 overflow-hidden border-b border-line">
-                        <img
-                          src={photo.storage_path}
-                          alt={photo.caption || photo.events?.title || 'Event Moment'}
-                          className="w-full h-full object-cover"
-                        />
-                        <div className="absolute top-2 right-2">
-                          <Badge
-                            variant={
-                              photo.status === 'approved'
-                                ? 'success'
-                                : photo.status === 'rejected'
-                                ? 'danger'
-                                : 'warning'
-                            }
-                            size="sm"
-                            className="uppercase font-semibold text-xs shadow-xs"
-                          >
-                            {photo.status}
-                          </Badge>
-                        </div>
-                      </div>
-
-                      <div className="p-4 space-y-2">
-                        <h4 className="text-sm font-bold text-ink line-clamp-1">
-                          {photo.events?.title || 'Event Highlight'}
-                        </h4>
-                        {photo.caption && (
-                          <p className="text-xs text-muted italic line-clamp-2">
-                            &quot;{photo.caption}&quot;
-                          </p>
-                        )}
-                        <div className="text-xs text-muted pt-1 flex items-center justify-between">
-                          <span>By: {photo.profiles?.name || 'Coordinator'}</span>
-                          <span>{new Date(photo.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-4 pt-0 flex items-center gap-2">
-                      {photo.status !== 'approved' && (
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          icon={CheckCircle2}
-                          onClick={() => handleApprovePhoto(photo)}
-                          disabled={isDecidingPhoto}
-                          className="flex-1 text-xs"
-                        >
-                          Approve
-                        </Button>
-                      )}
-                      {photo.status !== 'rejected' && (
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          icon={XCircle}
-                          onClick={() => {
-                            setReviewingPhoto(photo);
-                            setPhotoRejectReason('');
-                          }}
-                          disabled={isDecidingPhoto}
-                          className="flex-1 text-xs text-danger"
-                        >
-                          Reject
-                        </Button>
-                      )}
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        icon={Trash2}
-                        onClick={() => handleDeletePhoto(photo)}
-                        disabled={isDecidingPhoto}
-                        className="text-xs text-muted hover:text-danger"
-                        aria-label="Delete photo"
-                      />
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </div>
+          <AdminGalleryTab
+            events={allEvents}
+            currentUser={currentUser}
+          />
         )}
 
         {/* Tab 6: Anonymous Student Feedback Reports */}
@@ -1126,7 +1085,7 @@ export default function AdminDashboard() {
                   Campus Auditoriums & Seminar Halls ({venues.length})
                 </h3>
                 <p className="text-xs text-muted">
-                  Venues are protected by automated PostgreSQL exclusion triggers preventing schedule overlap.
+                  Overlapping bookings in the same venue are blocked automatically.
                 </p>
               </div>
               <Button
@@ -1160,10 +1119,10 @@ export default function AdminDashboard() {
             <div className="p-4 rounded-[16px] bg-surface-2/70 border border-line text-xs text-ink space-y-1">
               <div className="flex items-center gap-2 font-bold text-ink">
                 <ShieldCheck className="w-4 h-4 text-primary" />
-                <span>PostgreSQL Conflict &amp; Capacity Guard Active (trg_check_venue_conflict)</span>
+                <span>Automated Venue Conflict &amp; Capacity Guard Active</span>
               </div>
               <p className="text-muted leading-relaxed">
-                The database automatically rejects overlapping approved events in the same venue, and ensures proposed event seat capacities cannot exceed venue physical capacity.
+                Overlapping bookings in the same venue are blocked automatically, and proposed event registrations cannot exceed the venue&apos;s physical capacity.
               </p>
             </div>
 

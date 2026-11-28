@@ -117,7 +117,7 @@ export default function SettingsTab() {
     return (
       <div className="py-16 flex flex-col items-center justify-center gap-3">
         <Spinner size="lg" />
-        <p className="text-xs font-medium text-muted">Loading platform settings from PostgreSQL app_settings...</p>
+        <p className="text-xs font-medium text-muted">Loading institutional platform settings...</p>
       </div>
     );
   }
@@ -130,11 +130,11 @@ export default function SettingsTab() {
           <h3 className="text-lg font-bold text-ink flex items-center gap-2">
             <span>Institutional Platform Settings</span>
             <Badge variant="outline" size="sm" className="gap-1 text-xs bg-surface-2">
-              <ShieldCheck className="w-3 h-3 text-primary" /> app_settings
+              <ShieldCheck className="w-3 h-3 text-primary" /> Active Rules
             </Badge>
           </h3>
           <p className="text-xs text-muted">
-            System-wide business rules stored in PostgreSQL app_settings and enforced by server-side RPC functions
+            System-wide college policies and operational rules applied across all departments
           </p>
         </div>
 
@@ -183,7 +183,7 @@ export default function SettingsTab() {
                 <span className="text-xs text-muted">points</span>
               </div>
               <p className="text-xs text-muted mt-2">
-                Enforced on the PostgreSQL server in the <code className="text-primary">award_points()</code> RPC function.
+                Enforced automatically when faculty coordinators award points.
               </p>
             </div>
           </CardContent>

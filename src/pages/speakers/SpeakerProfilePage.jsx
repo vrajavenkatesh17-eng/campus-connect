@@ -102,9 +102,9 @@ export default function SpeakerProfilePage() {
               <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-primary/10 text-primary font-semibold text-xs mb-2">
                 <Sparkles className="w-3.5 h-3.5" /> Keynote Speaker
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
                 {speaker.name}
-              </h1>
+              </h2>
               <p className="text-sm sm:text-base font-semibold text-primary mt-0.5">
                 {speaker.designation}
               </p>

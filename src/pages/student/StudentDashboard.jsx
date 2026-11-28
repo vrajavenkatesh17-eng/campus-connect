@@ -288,7 +288,7 @@ export default function StudentDashboard() {
                 {certificates.length}
               </span>
               <p className="text-xs text-muted font-medium">
-                Institutional e-certificates with cryptographic QR verification
+                Institutional e-certificates with official QR verification
               </p>
             </div>
             <Link to="/student/certificates">

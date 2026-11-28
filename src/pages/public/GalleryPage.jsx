@@ -10,6 +10,7 @@ import EmptyState from '../../components/common/EmptyState';
 import Spinner from '../../components/common/Spinner';
 import PageHeader from '../../components/common/PageHeader';
 import { PageEnter } from '../../components/motion';
+import { usePublicGalleryPeriods } from '../../hooks/usePublicGallery';
 
 function formatEventDate(dateStr, venue) {
   let formatted = '';
@@ -23,16 +24,35 @@ function formatEventDate(dateStr, venue) {
       });
     }
   }
-  return formatted ? `${formatted} - ${venue || 'FXEC Campus'}` : venue || 'FXEC Campus';
+  return formatted ? `${formatted} · ${venue || 'FXEC Campus'}` : venue || 'FXEC Campus';
 }
 
+const MONTHS = [
+  { value: 'all', label: 'All Months' },
+  { value: '1', label: 'January' },
+  { value: '2', label: 'February' },
+  { value: '3', label: 'March' },
+  { value: '4', label: 'April' },
+  { value: '5', label: 'May' },
+  { value: '6', label: 'June' },
+  { value: '7', label: 'July' },
+  { value: '8', label: 'August' },
+  { value: '9', label: 'September' },
+  { value: '10', label: 'October' },
+  { value: '11', label: 'November' },
+  { value: '12', label: 'December' },
+];
+
 export default function GalleryPage() {
+  const { data: periodsData = [] } = usePublicGalleryPeriods();
+
+  const [selectedPeriod, setSelectedPeriod] = useState('all');
+  const [selectedMonth, setSelectedMonth] = useState('all');
   const [selectedEventId, setSelectedEventId] = useState('all');
-  const [selectedYear, setSelectedYear] = useState('all');
   const [pageSize, setPageSize] = useState(24);
 
   const { data: rawItems = [], isLoading, refetch, isFetching } = useQuery({
-    queryKey: ['public-gallery-full', selectedEventId, selectedYear, pageSize],
+    queryKey: ['public-gallery-full', selectedPeriod, selectedMonth, selectedEventId, pageSize],
     queryFn: async () => {
       const collected = [];
       const seen = new Set();
@@ -44,15 +64,17 @@ export default function GalleryPage() {
       };
 
       if (isSupabaseConfigured) {
+        const periodParam = selectedPeriod !== 'all' ? selectedPeriod : null;
+        const monthParam = selectedMonth !== 'all' ? parseInt(selectedMonth, 10) : null;
         const eventParam = selectedEventId !== 'all' ? selectedEventId : null;
-        const yearParam = selectedYear !== 'all' ? parseInt(selectedYear, 10) : null;
 
         try {
           const { data, error } = await supabase.rpc('public_gallery', {
-            limit_count: pageSize,
-            offset_count: 0,
-            filter_event_id: eventParam,
-            filter_year: yearParam,
+            p_period: periodParam,
+            p_event_id: eventParam,
+            p_month: monthParam,
+            p_limit: pageSize,
+            p_offset: 0,
           });
 
           if (!error && Array.isArray(data)) {
@@ -60,15 +82,18 @@ export default function GalleryPage() {
               pushUnique({
                 id: row.id,
                 src: row.src,
-                alt: row.caption || row.event_title || 'Campus event photo',
-                title: row.event_title || 'Campus Event',
-                subtitle: formatEventDate(row.event_date, row.venue),
+                alt: row.caption || row.title || 'Campus moment photo',
+                title: row.title || 'Campus Moment',
+                subtitle: row.subtitle || formatEventDate(row.photo_date, 'FXEC Campus'),
                 caption: row.caption || '',
                 eventId: row.event_id,
-                year: row.event_date ? String(new Date(row.event_date).getFullYear()) : '',
+                photoDate: row.photo_date,
+                featured: Boolean(row.featured),
+                isNew: Boolean(row.is_new),
               });
             });
           } else {
+            // Legacy query fallback
             let query = supabase
               .from('event_photos')
               .select('id, storage_path, caption, event_id, created_at, events(id, title, start_time, event_date, custom_venue, venues(name))')
@@ -83,17 +108,19 @@ export default function GalleryPage() {
             const { data: directData } = await query;
             (directData || []).forEach((row) => {
               const dt = row.events?.event_date || row.events?.start_time;
-              const yr = dt ? String(new Date(dt).getFullYear()) : '';
-              if (yearParam && yr !== String(yearParam)) return;
+              const m = dt ? new Date(dt).getMonth() + 1 : null;
+              if (monthParam && m !== monthParam) return;
               pushUnique({
                 id: row.id,
                 src: row.storage_path,
-                alt: row.caption || row.events?.title || 'Campus event photo',
-                title: row.events?.title || 'Campus Event',
+                alt: row.caption || row.events?.title || 'Campus moment photo',
+                title: row.events?.title || 'Campus Moment',
                 subtitle: formatEventDate(dt, row.events?.venues?.name || row.events?.custom_venue),
                 caption: row.caption || '',
                 eventId: row.event_id,
-                year: yr,
+                photoDate: dt,
+                featured: false,
+                isNew: false,
               });
             });
           }
@@ -102,7 +129,7 @@ export default function GalleryPage() {
         }
 
         // Supplement with completed event posters if fewer than 5 photos and no filters active
-        if (collected.length < 5 && selectedEventId === 'all' && selectedYear === 'all') {
+        if (collected.length < 5 && selectedPeriod === 'all' && selectedMonth === 'all' && selectedEventId === 'all') {
           try {
             const { data: pastEvents } = await supabase.rpc('public_past_events', { limit_count: 24 });
             (pastEvents || []).forEach((evt) => {
@@ -116,7 +143,9 @@ export default function GalleryPage() {
                   subtitle: formatEventDate(dt, 'FXEC Campus'),
                   caption: evt.public_summary || '',
                   eventId: evt.id,
-                  year: dt ? String(new Date(dt).getFullYear()) : '',
+                  photoDate: dt,
+                  featured: false,
+                  isNew: false,
                 });
               }
             });
@@ -127,7 +156,7 @@ export default function GalleryPage() {
       }
 
       // If still fewer than 5 and unfiltered, supplement with seed gallery
-      if (collected.length < 5 && selectedEventId === 'all' && selectedYear === 'all' && Array.isArray(seedGallery)) {
+      if (collected.length < 5 && selectedPeriod === 'all' && selectedMonth === 'all' && selectedEventId === 'all' && Array.isArray(seedGallery)) {
         seedGallery.forEach((seed) => {
           pushUnique({
             id: seed.id,
@@ -136,7 +165,8 @@ export default function GalleryPage() {
             title: seed.title,
             subtitle: seed.subtitle,
             caption: seed.alt || '',
-            year: '2026',
+            featured: false,
+            isNew: false,
           });
         });
       }
@@ -164,25 +194,20 @@ export default function GalleryPage() {
   });
 
   const eventSelectOptions = useMemo(() => {
-    const base = [{ value: 'all', label: 'All Events' }];
+    const base = [{ value: 'all', label: 'All Campus Events' }];
     eventOptions.forEach((e) => {
       base.push({ value: e.id, label: e.title });
     });
     return base;
   }, [eventOptions]);
 
-  const yearSelectOptions = useMemo(() => {
-    const years = new Set(['2026', '2025', '2024']);
-    eventOptions.forEach((e) => {
-      if (e.start_time) years.add(String(new Date(e.start_time).getFullYear()));
+  const periodSelectOptions = useMemo(() => {
+    const base = [{ value: 'all', label: 'All Academic Years' }];
+    periodsData.forEach((p) => {
+      base.push({ value: p.period, label: `AY ${p.period} (${p.photo_count})` });
     });
-    return [
-      { value: 'all', label: 'All Years' },
-      ...Array.from(years)
-        .sort((a, b) => Number(b) - Number(a))
-        .map((y) => ({ value: y, label: y })),
-    ];
-  }, [eventOptions]);
+    return base;
+  }, [periodsData]);
 
   const hasMore = rawItems.length >= pageSize;
 
@@ -199,29 +224,39 @@ export default function GalleryPage() {
             className="mb-0 flex-1"
           />
 
+          {/* Academic Year, Month, and Event Filters */}
           <div className="flex flex-wrap items-center gap-3 shrink-0 pb-6 md:pb-0">
-            <div className="w-52">
+            <div className="w-44">
               <AppSelect
-                value={selectedEventId}
+                value={selectedPeriod}
                 onChange={(e, val) => {
-                  const targetVal = val !== undefined ? val : (e?.target?.value ?? e);
-                  setSelectedEventId(targetVal);
+                  setSelectedPeriod(val !== undefined ? val : (e?.target?.value ?? e));
                   setPageSize(24);
                 }}
-                options={eventSelectOptions}
-                aria-label="Filter by event"
+                options={periodSelectOptions}
+                aria-label="Filter by academic year"
               />
             </div>
             <div className="w-36">
               <AppSelect
-                value={selectedYear}
+                value={selectedMonth}
                 onChange={(e, val) => {
-                  const targetVal = val !== undefined ? val : (e?.target?.value ?? e);
-                  setSelectedYear(targetVal);
+                  setSelectedMonth(val !== undefined ? val : (e?.target?.value ?? e));
                   setPageSize(24);
                 }}
-                options={yearSelectOptions}
-                aria-label="Filter by year"
+                options={MONTHS}
+                aria-label="Filter by month"
+              />
+            </div>
+            <div className="w-48">
+              <AppSelect
+                value={selectedEventId}
+                onChange={(e, val) => {
+                  setSelectedEventId(val !== undefined ? val : (e?.target?.value ?? e));
+                  setPageSize(24);
+                }}
+                options={eventSelectOptions}
+                aria-label="Filter by event"
               />
             </div>
             <AppButton
@@ -246,15 +281,16 @@ export default function GalleryPage() {
           <EmptyState
             icon={Filter}
             title="No Moments Match Filters"
-            description="No approved photos matched your selected event or year filter."
+            description="No approved photos matched your selected academic year, month, or event filter."
             action={
-              (selectedEventId !== 'all' || selectedYear !== 'all') && (
+              (selectedPeriod !== 'all' || selectedMonth !== 'all' || selectedEventId !== 'all') && (
                 <AppButton
                   variant="secondary"
                   size="sm"
                   onClick={() => {
+                    setSelectedPeriod('all');
+                    setSelectedMonth('all');
                     setSelectedEventId('all');
-                    setSelectedYear('all');
                   }}
                 >
                   Reset Filters
@@ -263,7 +299,10 @@ export default function GalleryPage() {
             }
           />
         ) : (
-          <Masonry items={rawItems} />
+          <Masonry
+            items={rawItems}
+            onPhotoRemoved={() => refetch()}
+          />
         )}
 
         {/* Load 24 at a time */}

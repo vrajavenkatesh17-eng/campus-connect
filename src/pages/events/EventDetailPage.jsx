@@ -511,9 +511,9 @@ export default function EventDetailPage() {
                   )}
                 </div>
 
-                <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-ink leading-tight">
+                <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-ink leading-tight">
                   {event.title}
-                </h1>
+                </h2>
 
                 {event.speakers && (
                   <p className="text-sm text-muted flex items-center gap-1.5 flex-wrap">

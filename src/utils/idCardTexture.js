@@ -284,7 +284,7 @@ export function generateIdCardBackTexture({ theme = 'light' } = {}) {
   const bulletY = 320;
   const bullets = [
     '1. Non-transferable digital identity credential for FXEC events.',
-    '2. Attendance recorded via live rotating cryptographic QR codes.',
+    '2. Attendance recorded via live rotating QR codes.',
     '3. Certificates issued upon verified faculty coordinator check-in.',
     '4. Misuse or attempted privilege tampering is logged and penalized.',
     '5. Strictly bound to @francisxavier.ac.in Google authentication.'

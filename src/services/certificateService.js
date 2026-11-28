@@ -374,7 +374,7 @@ export const certificateService = {
     doc.setFontSize(6.5);
     doc.setTextColor(...mutedNeutral);
     doc.text(
-      'Secured and cryptographically registered by FXEC Campus Connect. Verify instantly at /verify/:code.',
+      'Secured and officially registered by FXEC Campus Connect. Verify instantly at /verify/:code.',
       centerX,
       pageHeight - 13,
       { align: 'center' }

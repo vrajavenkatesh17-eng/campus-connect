@@ -312,10 +312,10 @@ export default function EventAttendancePage() {
       title="Attendance & Feedback Register"
       subtitle={`${event.title} • Francis Xavier Engineering College`}
       actions={
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           <Link
             to={`/events/${event.id}`}
-            className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-primary px-2.5 py-1.5 rounded-lg border border-line bg-white"
+            className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-primary px-2.5 py-1.5 rounded-lg border border-line bg-surface"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Event Details</span>

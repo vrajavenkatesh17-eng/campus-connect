@@ -318,7 +318,17 @@ const Silk = ({
       if (probe) {
         probe.clearRect(0, 0, 1, 1);
         probe.fillStyle = '#ffffff';
-        probe.fillStyle = value;
+        let resolved = String(value || '');
+        if (resolved.includes('var(') && typeof window !== 'undefined') {
+          const varName = resolved.match(/var\((--[^,\)]+)/)?.[1];
+          if (varName) {
+            const computed = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+            if (computed) {
+              resolved = computed.startsWith('#') || computed.startsWith('rgb') ? computed : `rgb(${computed})`;
+            }
+          }
+        }
+        probe.fillStyle = resolved;
         probe.fillRect(0, 0, 1, 1);
         const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
         rgb = [r / 255, g / 255, b / 255];

@@ -53,7 +53,7 @@ const FAQS = [
     category: 'attendance',
     question: 'How does rotating QR attendance work?',
     answer:
-      'During live sessions, the event coordinator presents a rotating cryptographic QR code on the auditorium projector screen. The QR changes every 30 seconds to prevent forwarding or screenshot proxies. Open Campus Connect on your phone, navigate to "Scan Attendance", and point your camera at the screen.',
+      'During live sessions, the event coordinator presents a rotating QR code on the auditorium projector screen. The QR changes every 30 seconds to prevent forwarding or screenshot proxies. Open Campus Connect on your phone, navigate to "Scan Attendance", and point your camera at the screen.',
   },
   {
     category: 'attendance',
@@ -71,7 +71,7 @@ const FAQS = [
     category: 'certificates',
     question: 'How do employers verify my certificate?',
     answer:
-      'Every certificate issued has a unique cryptographic credential code (e.g. FXEC-2026-XXXX) and QR code. Employers or verifiers can visit https://campus-connect-fxec.vercel.app/verify and enter the code to confirm authenticity.',
+      'Every certificate issued has a unique 12-character credential code (e.g. XXXX-XXXX-XXXX) and QR code. Employers or verifiers can visit https://campus-connect-fxec.vercel.app/verify and enter the code to confirm authenticity.',
   },
   {
     category: 'coordinator',

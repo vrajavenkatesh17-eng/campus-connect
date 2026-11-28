@@ -164,7 +164,7 @@ export default function CoordinatorRequestPage() {
               <div className="bg-surface-2 p-3 rounded-lg border border-line text-xs text-muted flex items-start gap-2">
                 <ShieldAlert className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                 <span>
-                  All requests are recorded in the <code className="font-mono">coordinator_requests</code> ledger and require administrator confirmation via atomic PostgreSQL function.
+                  All requests are submitted for administrative review and approval before coordinator privileges are activated.
                 </span>
               </div>
 

@@ -48,7 +48,7 @@ export default function ForbiddenPage() {
               </Badge>
               <PageHeader
                 title="Access Forbidden"
-                subtitle="You do not have the required institutional authorization to access this portal. All administrative and coordinator portals are strictly guarded by PostgreSQL server-side permissions."
+                subtitle="You do not have the required institutional authorization to access this portal. Access is restricted to assigned college roles."
                 className="mb-0 text-center"
               />
             </div>
