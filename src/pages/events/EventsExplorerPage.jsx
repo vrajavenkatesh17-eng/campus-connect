@@ -23,6 +23,7 @@ import PageContainer from '../../components/common/PageContainer';
 import PageHeader from '../../components/common/PageHeader';
 import AppSegmented from '../../components/app/AppSegmented';
 import AppSpotlightCard from '../../components/app/AppSpotlightCard';
+import EventCalendar from '../../components/events/EventCalendar';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import EmptyState from '../../components/common/EmptyState';
@@ -53,8 +54,9 @@ export default function EventsExplorerPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Tab: 'upcoming' | 'past'
-  const initialTab = searchParams.get('tab') === 'past' ? 'past' : 'upcoming';
+  // Tab: 'upcoming' | 'past' | 'calendar'
+  const urlTab = searchParams.get('tab');
+  const initialTab = urlTab === 'calendar' ? 'calendar' : urlTab === 'past' ? 'past' : 'upcoming';
   const [activeTab, setActiveTab] = useState(initialTab);
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
   const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
@@ -64,6 +66,49 @@ export default function EventsExplorerPage() {
   const [totalCount, setTotalCount] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Sync activeTab when URL tab parameter changes
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam === 'calendar' && activeTab !== 'calendar') {
+      setActiveTab('calendar');
+    } else if (tabParam === 'past' && activeTab !== 'past') {
+      setActiveTab('past');
+    } else if (!tabParam && activeTab !== 'upcoming') {
+      setActiveTab('upcoming');
+    }
+  }, [searchParams]);
+
+  // Calendar specific state
+  const [calendarEvents, setCalendarEvents] = useState([]);
+  const [isLoadingCalendar, setIsLoadingCalendar] = useState(false);
+
+  useEffect(() => {
+    if (activeTab === 'calendar') {
+      setIsLoadingCalendar(true);
+      Promise.all([
+        eventService.getUpcomingEvents(),
+        eventService.getPublicPastEvents(60),
+      ])
+        .then(([upcoming, past]) => {
+          const combined = [...(upcoming || []), ...(past || [])];
+          const seen = new Set();
+          const unique = [];
+          for (const ev of combined) {
+            if (ev?.id && !seen.has(ev.id)) {
+              seen.add(ev.id);
+              unique.push(ev);
+            }
+          }
+          setCalendarEvents(unique);
+          setIsLoadingCalendar(false);
+        })
+        .catch(() => {
+          setCalendarEvents([]);
+          setIsLoadingCalendar(false);
+        });
+    }
+  }, [activeTab]);
 
   // Debounce search query
   useEffect(() => {
@@ -78,6 +123,7 @@ export default function EventsExplorerPage() {
   useEffect(() => {
     const params = new URLSearchParams();
     if (activeTab === 'past') params.set('tab', 'past');
+    if (activeTab === 'calendar') params.set('tab', 'calendar');
     if (debouncedSearch.trim()) params.set('q', debouncedSearch.trim());
     if (currentPage > 1) params.set('page', currentPage.toString());
     setSearchParams(params, { replace: true });
@@ -85,6 +131,7 @@ export default function EventsExplorerPage() {
 
   // Fetch paginated events from eventService
   const loadEvents = useCallback(async () => {
+    if (activeTab === 'calendar') return;
     setIsLoading(true);
     try {
       const res = await eventService.getPublicPaginatedEvents({
@@ -150,17 +197,18 @@ export default function EventsExplorerPage() {
             className="mb-0 flex-1"
           />
 
-          {/* Segmented Control: Upcoming vs Past & Gallery Link */}
+          {/* Segmented Control: Upcoming vs Past vs Calendar & Gallery Link */}
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto shrink-0">
             <AppSegmented
               items={[
                 { label: 'Upcoming', value: 'upcoming' },
                 { label: 'Past Events', value: 'past' },
+                { label: 'Calendar', value: 'calendar' },
               ]}
               value={activeTab}
               onChange={handleTabChange}
               size="lg"
-              className="w-full sm:w-64"
+              className="w-full sm:w-80"
               aria-label="Filter events by status"
             />
             <Link to="/gallery" className="w-full sm:w-auto">
@@ -171,8 +219,23 @@ export default function EventsExplorerPage() {
           </div>
         </div>
 
-        {/* Filter and Search Bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+        {activeTab === 'calendar' ? (
+          <div className="space-y-6">
+            {isLoadingCalendar ? (
+              <div className="flex flex-col items-center justify-center py-20 bg-surface rounded-[24px] border border-line">
+                <Spinner size="lg" />
+                <p className="mt-4 text-sm text-muted">Loading schedule and calendar events...</p>
+              </div>
+            ) : (
+              <div className="bg-surface rounded-[24px] border border-line p-4 sm:p-8 shadow-xs">
+                <EventCalendar events={calendarEvents} />
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
+            {/* Filter and Search Bar */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="relative w-full sm:max-w-md">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted pointer-events-none" />
             <input
@@ -428,6 +491,8 @@ export default function EventsExplorerPage() {
               </Button>
             </div>
           </div>
+        )}
+          </>
         )}
       </PageContainer>
     </PageEnter>

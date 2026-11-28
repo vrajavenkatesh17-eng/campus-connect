@@ -211,6 +211,7 @@ export default function Navbar() {
       return [
         { label: 'Home', path: '/' },
         { label: 'Events', path: '/events' },
+        { label: 'Calendar', path: '/events?tab=calendar' },
         { label: 'Gallery', path: '/gallery' },
         { label: 'Verify', path: '/verify' },
       ];
@@ -219,7 +220,9 @@ export default function Navbar() {
     if (role === 'admin') {
       return [
         { label: 'Dashboard', path: '/admin' },
+        { label: 'Events', path: '/admin/events' },
         { label: 'Calendar', path: '/events?tab=calendar' },
+        { label: 'Gallery', path: '/admin/gallery' },
         { label: 'Profile', path: '/profile' },
       ];
     }
@@ -227,7 +230,9 @@ export default function Navbar() {
     if (role === 'coordinator') {
       return [
         { label: 'Dashboard', path: '/coordinator' },
+        { label: 'Events', path: '/coordinator/sessions' },
         { label: 'Calendar', path: '/events?tab=calendar' },
+        { label: 'Gallery', path: '/gallery' },
         { label: 'Profile', path: '/profile' },
       ];
     }
@@ -237,6 +242,7 @@ export default function Navbar() {
       { label: 'Home', path: '/student' },
       { label: 'Events', path: '/events' },
       { label: 'Calendar', path: '/events?tab=calendar' },
+      { label: 'Gallery', path: '/gallery' },
       { label: 'Passport', path: '/student/passport' },
       { label: 'Profile', path: '/profile' },
     ];
@@ -255,8 +261,8 @@ export default function Navbar() {
     const pathname = location.pathname;
     const search = location.search;
 
-    // 1. Calendar query check
-    if (search.includes('tab=calendar')) {
+    // 1. Calendar query check (matches /events?tab=calendar or /calendar)
+    if (search.includes('tab=calendar') || pathname === '/calendar') {
       const calIdx = navItems.findIndex((i) => i.label === 'Calendar');
       if (calIdx !== -1) return calIdx;
     }
@@ -273,37 +279,48 @@ export default function Navbar() {
       if (passIdx !== -1) return passIdx;
     }
 
-    // 4. Student home portal
-    if (role === 'student' && pathname.startsWith('/student')) {
-      const homeIdx = navItems.findIndex((i) => i.label === 'Home');
-      if (homeIdx !== -1) return homeIdx;
+    // 4. Gallery check (matches /gallery and /admin/gallery)
+    if (pathname.startsWith('/gallery') || pathname === '/admin/gallery') {
+      const galIdx = navItems.findIndex((i) => i.label === 'Gallery');
+      if (galIdx !== -1) return galIdx;
     }
 
-    // 5. Coordinator Dashboard
-    if (role === 'coordinator' && pathname.startsWith('/coordinator')) {
-      const dashIdx = navItems.findIndex((i) => i.label === 'Dashboard');
-      if (dashIdx !== -1) return dashIdx;
-    }
-
-    // 6. Admin Dashboard
-    if (role === 'admin' && pathname.startsWith('/admin')) {
-      const dashIdx = navItems.findIndex((i) => i.label === 'Dashboard');
-      if (dashIdx !== -1) return dashIdx;
-    }
-
-    // 7. Events check
-    if (pathname.startsWith('/events')) {
+    // 5. Events check (strictly when not calendar)
+    if (
+      pathname.startsWith('/events') ||
+      pathname.startsWith('/coordinator/sessions') ||
+      pathname.startsWith('/coordinator/events') ||
+      pathname === '/admin/events'
+    ) {
       const evtIdx = navItems.findIndex((i) => i.label === 'Events');
       if (evtIdx !== -1) return evtIdx;
     }
 
-    // 8. Public Verify check
+    // 6. Public Verify check
     if (pathname.startsWith('/verify')) {
       const verIdx = navItems.findIndex((i) => i.label === 'Verify');
       if (verIdx !== -1) return verIdx;
     }
 
-    // 9. Root path
+    // 7. Coordinator Dashboard
+    if (role === 'coordinator' && pathname.startsWith('/coordinator')) {
+      const dashIdx = navItems.findIndex((i) => i.label === 'Dashboard');
+      if (dashIdx !== -1) return dashIdx;
+    }
+
+    // 8. Admin Dashboard
+    if (role === 'admin' && pathname.startsWith('/admin')) {
+      const dashIdx = navItems.findIndex((i) => i.label === 'Dashboard');
+      if (dashIdx !== -1) return dashIdx;
+    }
+
+    // 9. Student home portal
+    if (role === 'student' && pathname.startsWith('/student')) {
+      const homeIdx = navItems.findIndex((i) => i.label === 'Home');
+      if (homeIdx !== -1) return homeIdx;
+    }
+
+    // 10. Root path
     if (pathname === '/') {
       const homeIdx = navItems.findIndex((i) => i.label === 'Home');
       if (homeIdx !== -1) return homeIdx;

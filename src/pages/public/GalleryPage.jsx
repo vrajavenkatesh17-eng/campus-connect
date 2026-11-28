@@ -195,17 +195,25 @@ export default function GalleryPage() {
 
   const eventSelectOptions = useMemo(() => {
     const base = [{ value: 'all', label: 'All Campus Events' }];
-    eventOptions.forEach((e) => {
-      base.push({ value: e.id, label: e.title });
-    });
+    if (Array.isArray(eventOptions)) {
+      eventOptions.forEach((e) => {
+        if (e && e.id && e.title) {
+          base.push({ value: e.id, label: e.title });
+        }
+      });
+    }
     return base;
   }, [eventOptions]);
 
   const periodSelectOptions = useMemo(() => {
     const base = [{ value: 'all', label: 'All Academic Years' }];
-    periodsData.forEach((p) => {
-      base.push({ value: p.period, label: `AY ${p.period} (${p.photo_count})` });
-    });
+    if (Array.isArray(periodsData)) {
+      periodsData.forEach((p) => {
+        if (p && p.period) {
+          base.push({ value: p.period, label: `AY ${p.period} (${p.photo_count || 0})` });
+        }
+      });
+    }
     return base;
   }, [periodsData]);
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { X, ChevronLeft, ChevronRight, Maximize2, Flag, Send } from 'lucide-react';
 import { requestPhotoRemoval } from '../../../hooks/usePublicGallery';
 import './Masonry.css';
@@ -12,18 +12,22 @@ export default function Masonry({ items = [], className = '', onPhotoRemoved }) 
   const [removalSuccessMessage, setRemovalSuccessMessage] = useState('');
   const [removalErrorMessage, setRemovalErrorMessage] = useState('');
 
+  const safeItems = useMemo(() => {
+    return Array.isArray(items) ? items.filter((item) => Boolean(item && item.src)) : [];
+  }, [items]);
+
   useEffect(() => {
     if (lightboxIdx === null) return;
     const onKeyDown = (e) => {
       if (e.key === 'Escape' && !removalModalOpen) setLightboxIdx(null);
-      if (e.key === 'ArrowRight' && !removalModalOpen) setLightboxIdx((prev) => (prev + 1) % items.length);
-      if (e.key === 'ArrowLeft' && !removalModalOpen) setLightboxIdx((prev) => (prev - 1 + items.length) % items.length);
+      if (e.key === 'ArrowRight' && !removalModalOpen) setLightboxIdx((prev) => (prev + 1) % (safeItems.length || 1));
+      if (e.key === 'ArrowLeft' && !removalModalOpen) setLightboxIdx((prev) => (prev - 1 + (safeItems.length || 1)) % (safeItems.length || 1));
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxIdx, items.length, removalModalOpen]);
+  }, [lightboxIdx, safeItems.length, removalModalOpen]);
 
-  const activeItem = lightboxIdx !== null ? items[lightboxIdx] : null;
+  const activeItem = lightboxIdx !== null && safeItems[lightboxIdx] ? safeItems[lightboxIdx] : null;
 
   const handleRemovalSubmit = async (e) => {
     e.preventDefault();
@@ -52,7 +56,7 @@ export default function Masonry({ items = [], className = '', onPhotoRemoved }) 
   return (
     <>
       <div className={`rb-masonry ${className}`}>
-        {items.map((item, idx) => (
+        {safeItems.map((item, idx) => (
           <figure
             key={item.id || `${item.src}-${idx}`}
             className="rb-masonry__item group rounded-[16px] overflow-hidden border border-line bg-surface shadow-xs hover:border-primary/40 transition-colors relative"
