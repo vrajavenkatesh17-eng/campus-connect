@@ -36,7 +36,6 @@ export default function Masonry({ items = [], className = '' }) {
                 src={item.src}
                 alt={item.alt || item.title || 'Campus event moment'}
                 loading="lazy"
-                crossOrigin="anonymous"
                 className="w-full h-auto block object-cover transition-transform duration-300 group-hover:scale-[1.02]"
               />
               <span className="absolute top-3 right-3 p-1.5 rounded-full bg-surface/85 text-ink opacity-0 group-hover:opacity-100 transition-opacity shadow-xs">
@@ -91,7 +90,6 @@ export default function Masonry({ items = [], className = '' }) {
               <img
                 src={activeItem.src}
                 alt={activeItem.alt || activeItem.title || 'Gallery image'}
-                crossOrigin="anonymous"
                 className="max-h-[68dvh] max-w-full object-contain rounded-lg"
               />
               {items.length > 1 && (

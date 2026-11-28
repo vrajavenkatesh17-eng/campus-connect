@@ -211,6 +211,7 @@ export default function Navbar() {
       return [
         { label: 'Home', path: '/' },
         { label: 'Events', path: '/events' },
+        { label: 'Gallery', path: '/gallery' },
         { label: 'Verify', path: '/verify' },
       ];
     }

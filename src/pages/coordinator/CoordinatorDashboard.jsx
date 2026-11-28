@@ -60,24 +60,6 @@ export default function CoordinatorDashboard() {
     location.pathname.startsWith('/coordinator/events');
   const isVolunteersRoute = location.pathname.startsWith('/coordinator/volunteers');
 
-  // Countdown for Next Scheduled Event
-  const [nextCountdown, setNextCountdown] = useState({ days: 0, hours: 0, minutes: 0 });
-  useEffect(() => {
-    if (!nextCoordinatorEvent?.start_time) return;
-    const target = new Date(nextCoordinatorEvent.start_time).getTime();
-    const tick = () => {
-      const diff = Math.max(0, target - Date.now());
-      setNextCountdown({
-        days: Math.floor(diff / 86400000),
-        hours: Math.floor((diff % 86400000) / 3600000),
-        minutes: Math.floor((diff % 3600000) / 60000),
-      });
-    };
-    tick();
-    const timer = setInterval(tick, 30000);
-    return () => clearInterval(timer);
-  }, [nextCoordinatorEvent]);
-
   const [events, setEvents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [activeQrEvent, setActiveQrEvent] = useState(null);
@@ -136,6 +118,24 @@ export default function CoordinatorDashboard() {
       .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
     return upcoming[0] || events[0] || null;
   }, [events]);
+
+  // Countdown for Next Scheduled Event
+  const [nextCountdown, setNextCountdown] = useState({ days: 0, hours: 0, minutes: 0 });
+  useEffect(() => {
+    if (!nextCoordinatorEvent?.start_time) return;
+    const target = new Date(nextCoordinatorEvent.start_time).getTime();
+    const tick = () => {
+      const diff = Math.max(0, target - Date.now());
+      setNextCountdown({
+        days: Math.floor(diff / 86400000),
+        hours: Math.floor((diff % 86400000) / 3600000),
+        minutes: Math.floor((diff % 3600000) / 60000),
+      });
+    };
+    tick();
+    const timer = setInterval(tick, 30000);
+    return () => clearInterval(timer);
+  }, [nextCoordinatorEvent]);
 
   // Filtered Events for table & card view
   const filteredEvents = useMemo(() => {

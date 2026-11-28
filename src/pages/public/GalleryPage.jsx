@@ -101,8 +101,8 @@ export default function GalleryPage() {
           console.warn('GalleryPage fetch error:', err);
         }
 
-        // Supplement with completed event posters if no approved gallery photos yet and no filters active
-        if (collected.length === 0 && selectedEventId === 'all' && selectedYear === 'all') {
+        // Supplement with completed event posters if fewer than 5 photos and no filters active
+        if (collected.length < 5 && selectedEventId === 'all' && selectedYear === 'all') {
           try {
             const { data: pastEvents } = await supabase.rpc('public_past_events', { limit_count: 24 });
             (pastEvents || []).forEach((evt) => {
@@ -126,8 +126,8 @@ export default function GalleryPage() {
         }
       }
 
-      // If still empty and unfiltered, show seed gallery
-      if (collected.length === 0 && selectedEventId === 'all' && selectedYear === 'all' && Array.isArray(seedGallery)) {
+      // If still fewer than 5 and unfiltered, supplement with seed gallery
+      if (collected.length < 5 && selectedEventId === 'all' && selectedYear === 'all' && Array.isArray(seedGallery)) {
         seedGallery.forEach((seed) => {
           pushUnique({
             id: seed.id,
@@ -203,8 +203,9 @@ export default function GalleryPage() {
             <div className="w-52">
               <AppSelect
                 value={selectedEventId}
-                onChange={(e) => {
-                  setSelectedEventId(e.target.value);
+                onChange={(e, val) => {
+                  const targetVal = val !== undefined ? val : (e?.target?.value ?? e);
+                  setSelectedEventId(targetVal);
                   setPageSize(24);
                 }}
                 options={eventSelectOptions}
@@ -214,8 +215,9 @@ export default function GalleryPage() {
             <div className="w-36">
               <AppSelect
                 value={selectedYear}
-                onChange={(e) => {
-                  setSelectedYear(e.target.value);
+                onChange={(e, val) => {
+                  const targetVal = val !== undefined ? val : (e?.target?.value ?? e);
+                  setSelectedYear(targetVal);
                   setPageSize(24);
                 }}
                 options={yearSelectOptions}

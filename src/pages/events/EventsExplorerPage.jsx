@@ -27,6 +27,7 @@ import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
 import EmptyState from '../../components/common/EmptyState';
 import Spinner from '../../components/common/Spinner';
+import AppButton from '../../components/app/AppButton';
 import { PageEnter } from '../../components/motion';
 import {
   Calendar,
@@ -41,7 +42,8 @@ import {
   Sparkles,
   Building2,
   BookOpen,
-  GraduationCap
+  GraduationCap,
+  Images
 } from 'lucide-react';
 
 const PAGE_SIZE = 12;
@@ -148,8 +150,8 @@ export default function EventsExplorerPage() {
             className="mb-0 flex-1"
           />
 
-          {/* Segmented Control: Upcoming vs Past */}
-          <div className="w-full sm:w-auto shrink-0">
+          {/* Segmented Control: Upcoming vs Past & Gallery Link */}
+          <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto shrink-0">
             <AppSegmented
               items={[
                 { label: 'Upcoming', value: 'upcoming' },
@@ -161,6 +163,11 @@ export default function EventsExplorerPage() {
               className="w-full sm:w-64"
               aria-label="Filter events by status"
             />
+            <Link to="/gallery" className="w-full sm:w-auto">
+              <AppButton variant="secondary" size="md" icon={Images} className="w-full sm:w-auto">
+                Photo Gallery
+              </AppButton>
+            </Link>
           </div>
         </div>
 
