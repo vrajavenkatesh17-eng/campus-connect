@@ -761,6 +761,7 @@ export const eventService = {
         is_all_departments: eventPayload.is_all_departments,
         start_time: eventPayload.start_time,
         end_time: eventPayload.end_time,
+        registration_deadline: eventPayload.registration_deadline || null,
         seat_capacity: parseInt(eventPayload.seat_capacity, 10),
         poster_url: posterUrl,
         status: eventPayload.status || 'pending',
@@ -816,20 +817,28 @@ export const eventService = {
     }
 
     // Update event
+    const updateData = {
+      title: eventPayload.title,
+      description: eventPayload.description,
+      venue_id: eventPayload.venue_id || null,
+      custom_venue: eventPayload.custom_venue || null,
+      is_all_departments: eventPayload.is_all_departments,
+      start_time: eventPayload.start_time,
+      end_time: eventPayload.end_time,
+      seat_capacity: parseInt(eventPayload.seat_capacity, 10),
+      poster_url: posterUrl,
+      updated_at: new Date().toISOString(),
+    };
+    if (eventPayload.registration_deadline !== undefined) {
+      updateData.registration_deadline = eventPayload.registration_deadline || null;
+    }
+    if (eventPayload.status) {
+      updateData.status = eventPayload.status;
+    }
+
     const { data: event, error: evtError } = await supabase
       .from('events')
-      .update({
-        title: eventPayload.title,
-        description: eventPayload.description,
-        venue_id: eventPayload.venue_id || null,
-        custom_venue: eventPayload.custom_venue || null,
-        is_all_departments: eventPayload.is_all_departments,
-        start_time: eventPayload.start_time,
-        end_time: eventPayload.end_time,
-        seat_capacity: parseInt(eventPayload.seat_capacity, 10),
-        poster_url: posterUrl,
-        updated_at: new Date().toISOString(),
-      })
+      .update(updateData)
       .eq('id', eventId)
       .select('*')
       .single();

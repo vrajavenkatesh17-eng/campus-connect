@@ -23,9 +23,10 @@ import Button from './Button';
 import Badge from './Badge';
 import Card from './Card';
 import Counter from '../ui/Counter/Counter';
-import SplitText from '../ui/SplitText/SplitText';
+import { Greeting } from '../app';
 import LanyardBadge from '../ui/Lanyard/LanyardBadge';
 import RotatingQRModal from '../attendance/RotatingQRModal';
+import { useServerTimeOffset, getServerNowMs } from '../../utils/serverTime';
 import {
   Calendar,
   Sparkles,
@@ -55,23 +56,6 @@ export default function RoleWelcomeDesk() {
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Time-of-day greeting in Fraunces
-  const greeting = useMemo(() => {
-    const hour = new Date().getHours();
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
-  }, []);
-
-  // Clean first name extraction
-  const cleanFirstName = useMemo(() => {
-    if (profile?.name && typeof profile.name === 'string') {
-      const clean = profile.name.replace(/\b\d{2}[A-Z]{2,4}\d{2,4}\b/gi, '').trim();
-      return clean.split(' ')[0] || 'User';
-    }
-    return user?.email?.split('@')[0] || 'User';
-  }, [profile?.name, user?.email]);
-
   // Fetch real counts & next event from database
   useEffect(() => {
     let isMounted = true;
@@ -89,9 +73,9 @@ export default function RoleWelcomeDesk() {
         if (role === 'student' && user?.id) {
           const [regsRes, attRes] = await Promise.all([
             supabase
-              .from('event_registrations')
+              .from('registrations')
               .select('id', { count: 'exact', head: true })
-              .eq('user_id', user.id)
+              .eq('student_id', user.id)
               .eq('status', 'registered'),
             supabase
               .from('attendance')
@@ -108,12 +92,12 @@ export default function RoleWelcomeDesk() {
             supabase
               .from('events')
               .select('*')
-              .eq('created_by', user.id)
+              .eq('coordinator_id', user.id)
               .order('start_time', { ascending: true }),
             supabase
               .from('events')
               .select('id', { count: 'exact', head: true })
-              .eq('created_by', user.id)
+              .eq('coordinator_id', user.id)
               .eq('status', 'pending'),
           ]);
 
@@ -161,32 +145,16 @@ export default function RoleWelcomeDesk() {
     };
   }, [user?.id, role]);
 
-  // Countdown timer calculations with server-time offset
+  // Countdown timer calculations with shared server-time offset
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-  const [serverOffsetMs, setServerOffsetMs] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    fetch(window.location.origin, { method: 'HEAD', cache: 'no-store' })
-      .then((res) => {
-        const dateHeader = res.headers.get('date');
-        if (active && dateHeader) {
-          const serverTime = new Date(dateHeader).getTime();
-          if (!Number.isNaN(serverTime)) {
-            setServerOffsetMs(serverTime - Date.now());
-          }
-        }
-      })
-      .catch(() => {});
-    return () => { active = false; };
-  }, []);
+  const serverOffsetMs = useServerTimeOffset();
 
   useEffect(() => {
     if (!nextEvent?.start_time) return;
 
     const target = new Date(nextEvent.start_time).getTime();
     const updateCountdown = () => {
-      const nowServer = Date.now() + serverOffsetMs;
+      const nowServer = getServerNowMs(serverOffsetMs);
       const diff = Math.max(0, target - nowServer);
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
       const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
@@ -201,21 +169,12 @@ export default function RoleWelcomeDesk() {
   }, [nextEvent, serverOffsetMs]);
 
   return (
-    <section className="w-full mb-10 pt-2 pb-6 border-b border-line select-none">
+    <section className="w-full mb-10 pt-2 pb-6 border-b border-line">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-        {/* Left Side: Welcome Desk (Col 1 to 7 on lg) */}
-        <div className="lg:col-span-7 xl:col-span-7 space-y-6">
-          {/* Greeting in Fraunces Variable with SplitText */}
-          <div className="space-y-1.5">
-            <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-ink leading-tight">
-              <SplitText text={`${greeting}, ${cleanFirstName}`} delay={24} />
-            </h1>
-            <p className="text-sm sm:text-base text-muted font-normal">
-              {role === 'admin' && 'Francis Xavier Institutional Administration & Governance Portal'}
-              {role === 'coordinator' && `${profile?.departments?.name || 'Department Faculty'} • Academic Coordination Hub`}
-              {role === 'student' && `${profile?.departments?.name || 'Engineering Student'} • Digital Identity & Event Transcripts`}
-            </p>
-          </div>
+        {/* Left Side: Welcome Desk (Col 1 to 7 on lg, z-20 above Lanyard) */}
+        <div className="lg:col-span-7 xl:col-span-7 space-y-6 relative z-20">
+          {/* S-GREET: Time-aware Fraunces Greeting + Nickname + Real-Data Subline */}
+          <Greeting />
 
           {/* 3 Contextual Actions per Role strictly per S-F */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -434,7 +393,7 @@ export default function RoleWelcomeDesk() {
         </div>
 
         {/* Right Side: Lanyard Badge with Signed-In User's REAL data (Col 8 to 12 on lg) */}
-        <div className="lg:col-span-5 xl:col-span-5 flex items-center justify-center relative">
+        <div className="lg:col-span-5 xl:col-span-5 flex items-center justify-center relative z-10">
           <div className="w-full max-w-[380px] lg:max-w-none flex items-center justify-center">
             <LanyardBadge
               user={user}

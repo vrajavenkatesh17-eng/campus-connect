@@ -4,6 +4,10 @@ import { useAuth } from '../../context/AuthContext';
 import { profileService } from '../../services/profileService';
 import { eventService } from '../../services/eventService';
 import { adminService } from '../../services/adminService';
+import {
+  optimisticUpdateCalendarEvent,
+  invalidateCalendarQueries,
+} from '../../services/calendarService';
 import { useToast } from '../../context/ToastContext';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import Card, { CardContent, CardHeader, CardTitle, CardDescription } from '../../components/common/Card';
@@ -333,6 +337,11 @@ export default function AdminDashboard() {
     setIsDecidingEvent(true);
     try {
       await eventService.adminDecideEvent(event.id, 'approved');
+      optimisticUpdateCalendarEvent(queryClient, event.id, (prev) => ({
+        ...prev,
+        status: 'approved',
+      }));
+      invalidateCalendarQueries(queryClient);
       showToast(`Event "${event.title}" has been approved!`, 'success');
       fetchData();
     } catch (err) {
@@ -358,6 +367,11 @@ export default function AdminDashboard() {
         'rejected',
         eventRejectionReason.trim()
       );
+      optimisticUpdateCalendarEvent(queryClient, rejectingEvent.id, (prev) => ({
+        ...prev,
+        status: 'rejected',
+      }));
+      invalidateCalendarQueries(queryClient);
       showToast(`Event proposal rejected.`, 'info');
       setRejectingEvent(null);
       setEventRejectionReason('');

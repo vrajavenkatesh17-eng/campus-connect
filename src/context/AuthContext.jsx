@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { authService } from '../services/authService';
 import { profileService } from '../services/profileService';
 import { isSupabaseConfigured } from '../services/supabase';
+import { getGreetingDisplayName } from '../utils/nickname';
 
 const AuthContext = createContext(null);
 
@@ -15,10 +16,10 @@ export function AuthProvider({ children }) {
     try {
       const data = await profileService.getProfile(userId);
       setProfile(data);
-      if (data?.full_name) {
+      if (data?.name || data?.nickname) {
         try {
-          const firstName = data.full_name.trim().split(' ')[0];
-          if (firstName) localStorage.setItem('fxec_user_first_name', firstName);
+          const displayFirst = getGreetingDisplayName(data, null, data?.role);
+          if (displayFirst) localStorage.setItem('fxec_user_first_name', displayFirst);
         } catch (e) {}
       }
       return data;

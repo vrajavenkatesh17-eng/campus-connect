@@ -17,19 +17,19 @@ export default function Badge({
     primary:
       'bg-primary-soft text-primary dark:text-ink border border-primary/25 font-semibold',
     success:
-      'bg-success-soft text-success dark:text-ink border border-success/25 font-semibold',
+      'bg-success-soft text-ink border border-success/35 font-semibold',
     warning:
-      'bg-warning-soft text-warning dark:text-ink border border-warning/25 font-semibold',
+      'bg-warning-soft text-ink border border-warning/35 font-semibold',
     danger:
-      'bg-danger-soft text-danger dark:text-ink border border-danger/25 font-semibold',
+      'bg-danger-soft text-ink border border-danger/35 font-semibold',
     info:
-      'bg-info-soft text-info dark:text-ink border border-info/25 font-semibold',
+      'bg-info-soft text-primary dark:text-ink border border-info/25 font-semibold',
     admin:
       'bg-primary-soft text-primary dark:text-ink border border-primary/35 font-semibold',
     coordinator:
-      'bg-info-soft text-info dark:text-ink border border-info/35 font-semibold',
+      'bg-info-soft text-primary dark:text-ink border border-info/35 font-semibold',
     student:
-      'bg-success-soft text-success dark:text-ink border border-success/35 font-semibold',
+      'bg-success-soft text-ink border border-success/35 font-semibold',
   };
 
   return (

@@ -13,13 +13,19 @@
  * Strictly enforces: user can NEVER alter their own role here.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useAppSettings } from '../../hooks/useAppSettings';
 import { profileService } from '../../services/profileService';
 import { supabase } from '../../services/supabase';
 import { useToast } from '../../context/ToastContext';
+import {
+  cleanFullName,
+  getFirstWordOfCleanName,
+  validateNickname,
+  NICKNAME_MAX_LENGTH,
+} from '../../utils/nickname';
 import PageContainer from '../../components/common/PageContainer';
 import PageHeader from '../../components/common/PageHeader';
 import Card, { CardContent } from '../../components/common/Card';
@@ -61,7 +67,9 @@ export default function ProfileCompletionPage() {
   const [registerNumber, setRegisterNumber] = useState('');
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
+  const [nickname, setNickname] = useState('');
   const [designation, setDesignation] = useState('');
+  const nicknameTouchedRef = useRef(false);
 
   // Agreements State
   const [agreeTerms, setAgreeTerms] = useState(false);
@@ -102,16 +110,23 @@ export default function ProfileCompletionPage() {
     // Detect trailing roll number token like "25CSR101" or "2024101001" in Google Display Name
     const idMatch = rawName.match(/[\s\-_(]+([0-9]{2,12}[A-Z0-9]*)\)?$/i);
 
-    let cleanInitialName = rawName.trim();
     let detectedId = '';
-
     if (idMatch) {
       detectedId = idMatch[1].toUpperCase();
-      cleanInitialName = rawName.slice(0, idMatch.index).trim();
     }
+    const cleanInitialName = cleanFullName(rawName, profile?.register_number || detectedId);
 
     if (profile) {
-      setName(profile.name || cleanInitialName || user?.email?.split('@')[0] || '');
+      const resolvedName = profile.name
+        ? cleanFullName(profile.name, profile.register_number || detectedId) || profile.name
+        : cleanInitialName || '';
+      setName(resolvedName);
+      if (profile.nickname) {
+        setNickname(profile.nickname);
+        nicknameTouchedRef.current = true;
+      } else if (!nicknameTouchedRef.current) {
+        setNickname(getFirstWordOfCleanName(resolvedName, profile.register_number || detectedId));
+      }
       if (profile.department_id) setDepartmentId(profile.department_id);
       if (profile.year) setYear(profile.year.toString());
       if (profile.register_number) {
@@ -122,7 +137,12 @@ export default function ProfileCompletionPage() {
       if (profile.phone) setPhone(profile.phone);
       if (profile.designation) setDesignation(profile.designation);
     } else {
-      if (cleanInitialName) setName(cleanInitialName);
+      if (cleanInitialName) {
+        setName(cleanInitialName);
+        if (!nicknameTouchedRef.current) {
+          setNickname(getFirstWordOfCleanName(cleanInitialName, detectedId));
+        }
+      }
       if (detectedId) setRegisterNumber(detectedId);
     }
   }, [profile, user]);
@@ -131,6 +151,10 @@ export default function ProfileCompletionPage() {
   const validateStep1 = () => {
     const errors = {};
     if (!name.trim()) errors.name = 'Full name is required.';
+    const nickCheck = validateNickname(nickname);
+    if (!nickCheck.valid) {
+      errors.nickname = nickCheck.error;
+    }
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -179,8 +203,10 @@ export default function ProfileCompletionPage() {
     setIsSubmitting(true);
     try {
       // 1. Update Profile (role is NOT modified here)
+      const nickCheck = validateNickname(nickname);
       const updatePayload = {
         name: name.trim(),
+        nickname: nickCheck.valid ? nickCheck.value : null,
         department_id: departmentId,
         phone: phone.trim() || null,
       };
@@ -277,7 +303,13 @@ export default function ProfileCompletionPage() {
                   <Input
                     type="text"
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => {
+                      const nextName = e.target.value;
+                      setName(nextName);
+                      if (!nicknameTouchedRef.current) {
+                        setNickname(getFirstWordOfCleanName(nextName, registerNumber));
+                      }
+                    }}
                     placeholder="Enter full name"
                     className="w-full"
                     error={formErrors.name}
@@ -285,6 +317,30 @@ export default function ProfileCompletionPage() {
                   <span className="text-xs text-muted block">
                     This official name will be printed on all participation certificates.
                   </span>
+                </div>
+
+                <div className="space-y-1">
+                  <Input
+                    label="What should we call you?"
+                    type="text"
+                    name="nickname"
+                    value={nickname}
+                    maxLength={NICKNAME_MAX_LENGTH}
+                    onChange={(e) => {
+                      nicknameTouchedRef.current = true;
+                      const val = e.target.value;
+                      setNickname(val);
+                      const check = validateNickname(val);
+                      setFormErrors((prev) => ({
+                        ...prev,
+                        nickname: check.valid ? undefined : check.error,
+                      }));
+                    }}
+                    placeholder="e.g. Krish"
+                    className="w-full"
+                    error={formErrors.nickname}
+                    helperText="Shown in your Home greeting (2–20 letters, e.g. Krish). Leave blank to use your first name."
+                  />
                 </div>
               </div>
 
@@ -569,7 +625,7 @@ export default function ProfileCompletionPage() {
               </div>
               <div className="space-y-2">
                 <h3 className="font-serif font-bold text-2xl text-ink">
-                  Welcome aboard, {name}!
+                  Welcome aboard, {nickname.trim() || getFirstWordOfCleanName(name, registerNumber) || name}!
                 </h3>
                 <p className="text-xs sm:text-sm text-muted max-w-sm mx-auto leading-relaxed">
                   Your academic profile and institutional consents have been logged. You are now authorized to explore sessions, reserve seats, and earn credentials.

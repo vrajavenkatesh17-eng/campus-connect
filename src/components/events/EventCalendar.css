@@ -1,0 +1,48 @@
+/* S-CAL Calendar Grid & Day Marker Styles (Semantic Tokens Only) */
+
+.cc-daypicker-root {
+  width: 100%;
+}
+
+.cc-daypicker-months,
+.cc-daypicker-month {
+  width: 100%;
+}
+
+.cc-daypicker-grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  table-layout: fixed;
+}
+
+.cc-daypicker-weekday {
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgb(var(--muted));
+}
+
+.cc-daypicker-day {
+  padding: 0;
+  vertical-align: top;
+  text-align: center;
+}
+
+.cc-daypicker-day--outside {
+  opacity: 0.35;
+}
+
+/* Hatched marker pattern for coordinator/admin pending approval */
+.cc-marker-hatched {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgb(var(--warning) / 0.85) 0px,
+    rgb(var(--warning) / 0.85) 2px,
+    rgb(var(--surface)) 2px,
+    rgb(var(--surface)) 4px
+  );
+}

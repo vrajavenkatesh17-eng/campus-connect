@@ -74,22 +74,6 @@ export default function StudentDashboard() {
   const [eventTypeFilter, setEventTypeFilter] = useState('all'); // 'all' | 'technical' | 'symposium'
   const [selectedDeptId, setSelectedDeptId] = useState('');
 
-  // Time-of-day greeting in Fraunces
-  const greeting = useMemo(() => {
-    const hour = new Date().getHours();
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
-  }, []);
-
-  const cleanFirstName = useMemo(() => {
-    if (profile?.name && typeof profile.name === 'string') {
-      const clean = profile.name.replace(/\b\d{2}[A-Z]{2,4}\d{2,4}\b/gi, '').trim();
-      return clean.split(' ')[0] || 'Student';
-    }
-    return user?.email?.split('@')[0] || 'Student';
-  }, [profile?.name, user?.email]);
-
   const loadData = useCallback(async () => {
     setIsLoading(true);
     try {
@@ -243,7 +227,7 @@ export default function StudentDashboard() {
         rowSpan: 1,
         visual: (
           <div className="w-full h-full flex flex-col justify-center px-2 select-none">
-            <span className="text-3xl font-extrabold text-gold tabular-nums">
+            <span className="text-3xl font-extrabold text-gold-ink tabular-nums">
               {userRank ? `#${userRank}` : '—'}
             </span>
             <p className="text-xs text-muted font-medium mt-1">College-wide position</p>
@@ -256,6 +240,7 @@ export default function StudentDashboard() {
         label: 'Official Transcript',
         colSpan: 2,
         rowSpan: 1,
+        onClick: () => navigate('/student/passport'),
         visual: (
           <div className="w-full h-full flex items-center justify-between px-3 select-none">
             <div className="space-y-1">
@@ -267,11 +252,9 @@ export default function StudentDashboard() {
                 Official accreditation for placements & university transcripts
               </p>
             </div>
-            <Link to="/student/passport">
-              <Button size="xs" variant="primary">
-                View Passport
-              </Button>
-            </Link>
+            <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[10px] bg-primary text-on-primary text-xs font-semibold shrink-0">
+              View Passport
+            </span>
           </div>
         ),
       },
@@ -281,6 +264,7 @@ export default function StudentDashboard() {
         label: 'Certificates',
         colSpan: 2,
         rowSpan: 1,
+        onClick: () => navigate('/student/certificates'),
         visual: (
           <div className="w-full h-full flex items-center justify-between px-3 select-none">
             <div className="space-y-1">
@@ -291,16 +275,14 @@ export default function StudentDashboard() {
                 Institutional e-certificates with official QR verification
               </p>
             </div>
-            <Link to="/student/certificates">
-              <Button size="xs" variant="outline">
-                Claim / View
-              </Button>
-            </Link>
+            <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[10px] border border-line bg-surface text-ink text-xs font-semibold shrink-0">
+              Claim / View
+            </span>
           </div>
         ),
       },
     ],
-    [totalCertifiedHours, attendances.length, userRank, certificates.length]
+    [totalCertifiedHours, attendances.length, userRank, certificates.length, navigate]
   );
 
   return (
@@ -438,8 +420,8 @@ export default function StudentDashboard() {
                     <span className="text-xs uppercase font-semibold tracking-wider text-muted">
                       Recognition Points
                     </span>
-                    <span className="inline-flex items-center gap-1 font-bold text-xs px-2.5 py-0.5 rounded-full border border-gold/40 bg-gold/10 text-gold">
-                      <Trophy className="w-3.5 h-3.5 text-gold" />
+                    <span className="inline-flex items-center gap-1 font-bold text-xs px-2.5 py-0.5 rounded-full border border-gold/60 bg-surface text-gold-ink">
+                      <Trophy className="w-3.5 h-3.5 text-gold-ink" />
                       {userRank ? `#${userRank}` : 'Unranked'}
                     </span>
                   </div>

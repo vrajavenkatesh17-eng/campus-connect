@@ -24,6 +24,7 @@ import Spinner from '../../components/common/Spinner';
 import AppSelect from '../../components/app/AppSelect';
 import AppSegmented from '../../components/app/AppSegmented';
 import AppSwitch from '../../components/app/AppSwitch';
+import { validateNickname, NICKNAME_MAX_LENGTH } from '../../utils/nickname';
 import {
   User,
   Shield,
@@ -152,6 +153,8 @@ export default function ProfilePage() {
 
   const [departments, setDepartments] = useState([]);
   const [name, setName] = useState('');
+  const [nickname, setNickname] = useState('');
+  const [nicknameError, setNicknameError] = useState('');
   const [departmentId, setDepartmentId] = useState('');
   const [year, setYear] = useState('');
   const [registerNumber, setRegisterNumber] = useState('');
@@ -203,6 +206,8 @@ export default function ProfilePage() {
   useEffect(() => {
     if (profile) {
       setName(profile.name || '');
+      setNickname(profile.nickname || '');
+      setNicknameError('');
       setDepartmentId(profile.department_id || '');
       setYear(profile.year ? profile.year.toString() : '');
       setRegisterNumber(profile.register_number || '');
@@ -221,12 +226,13 @@ export default function ProfilePage() {
     if (!profile) return false;
     return (
       name !== (profile.name || '') ||
+      nickname !== (profile.nickname || '') ||
       departmentId !== (profile.department_id || '') ||
       year !== (profile.year ? String(profile.year) : '') ||
       registerNumber !== (profile.register_number || '') ||
       phone !== (profile.phone || '')
     );
-  }, [name, departmentId, year, registerNumber, phone, profile]);
+  }, [name, nickname, departmentId, year, registerNumber, phone, profile]);
 
   // Determine if the profile has all required fields completed
   const isProfileComplete = useMemo(() => {
@@ -301,12 +307,21 @@ export default function ProfilePage() {
     if (e && e.preventDefault) e.preventDefault();
     if (!user?.id) return;
 
+    const nickCheck = validateNickname(nickname);
+    if (!nickCheck.valid) {
+      setNicknameError(nickCheck.error);
+      showToast(nickCheck.error, 'error');
+      return;
+    }
+    setNicknameError('');
+
     setIsLoading(true);
     try {
       await profileService.updateOwnProfile(
         user.id,
         {
           name,
+          nickname: nickCheck.value,
           department_id: departmentId || null,
           year: year ? parseInt(year, 10) : null,
           register_number: registerNumber || null,
@@ -475,6 +490,22 @@ export default function ProfilePage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Enter your official full name"
+                  icon={User}
+                />
+                <Input
+                  label="Nickname"
+                  name="nickname"
+                  value={nickname}
+                  maxLength={NICKNAME_MAX_LENGTH}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setNickname(val);
+                    const check = validateNickname(val);
+                    setNicknameError(check.valid ? '' : check.error);
+                  }}
+                  placeholder="e.g. Krish"
+                  error={nicknameError}
+                  helperText="What should we call you? 2–20 letters (any script), spaces, dot, hyphen, or apostrophe. Leave blank to use your first name."
                   icon={User}
                 />
                 <Input

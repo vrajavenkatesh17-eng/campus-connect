@@ -18,8 +18,13 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
 import { eventService } from '../../services/eventService';
+import {
+  optimisticUpdateCalendarEvent,
+  invalidateCalendarQueries,
+} from '../../services/calendarService';
 import { optimizeImageToWebP } from '../../utils/imageOptimizer';
 import { attendanceService } from '../../services/attendanceService';
 import { materialService } from '../../services/materialService';
@@ -80,6 +85,7 @@ export default function EventDetailPage() {
   const { user, profile, role } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const [event, setEvent] = useState(null);
   const [registrations, setRegistrations] = useState([]);
@@ -206,6 +212,17 @@ export default function EventDetailPage() {
     setIsSubmitting(true);
     try {
       const res = await eventService.registerForEvent(id);
+      const nextStatus = res?.status === 'waitlisted' ? 'waitlisted' : 'registered';
+      optimisticUpdateCalendarEvent(queryClient, id, (prev) => ({
+        ...prev,
+        my_status: nextStatus,
+        waitlist_position: res?.queue_position || null,
+        registered_count:
+          nextStatus === 'registered'
+            ? (prev.registered_count || 0) + 1
+            : prev.registered_count,
+      }));
+      invalidateCalendarQueries(queryClient);
       showToast(res.message || 'Registration confirmed!', 'success');
       await loadEvent();
       setRegistrationStep(3); // Advance to pass step
@@ -221,6 +238,12 @@ export default function EventDetailPage() {
     setIsSubmitting(true);
     try {
       const res = await eventService.cancelRegistration(id);
+      optimisticUpdateCalendarEvent(queryClient, id, (prev) => ({
+        ...prev,
+        my_status: 'cancelled',
+        registered_count: Math.max(0, (prev.registered_count || 1) - 1),
+      }));
+      invalidateCalendarQueries(queryClient);
       showToast(res.message || 'Registration cancelled and seat released.', 'info');
       setIsCancelModalOpen(false);
       await loadEvent();
@@ -1218,6 +1241,11 @@ export default function EventDetailPage() {
         event={event}
         onSuccess={() => {
           setIsAttended(true);
+          optimisticUpdateCalendarEvent(queryClient, id, (prev) => ({
+            ...prev,
+            my_status: 'attended',
+          }));
+          invalidateCalendarQueries(queryClient);
           loadEvent();
         }}
       />

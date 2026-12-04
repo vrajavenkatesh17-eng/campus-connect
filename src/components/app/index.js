@@ -21,3 +21,4 @@ export { default as AppSeatGauge } from './AppSeatGauge';
 export { default as AppCard, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from './AppCard';
 export { default as AppSpotlightCard } from './AppSpotlightCard';
 export { default as AppTooltip } from './AppTooltip';
+export { default as Greeting, GREETING_PHRASES } from './Greeting';

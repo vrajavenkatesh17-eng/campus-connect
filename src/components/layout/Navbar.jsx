@@ -21,6 +21,7 @@ import { supabase } from '../../services/supabase';
 import Button from '../common/Button';
 import Badge from '../common/Badge';
 import ThemeToggle from '../common/ThemeToggle';
+import { getGreetingDisplayName, cleanFullName } from '../../utils/nickname';
 import GooeyNav from '../ui/GooeyNav';
 import AppNotificationList from '../app/AppNotificationList';
 import {
@@ -53,17 +54,15 @@ export default function Navbar() {
   const drawerRef = useRef(null);
   const menuButtonRef = useRef(null);
 
-  // Clean first name and full name extraction
+  // Clean first name / nickname extraction (never register number)
   const cleanName = useMemo(() => {
-    if (profile?.name && typeof profile.name === 'string') {
-      return profile.name.replace(/\b\d{2}[A-Z]{2,4}\d{2,4}\b/gi, '').trim() || profile.name.trim();
-    }
-    return user?.email?.split('@')[0] || 'User';
-  }, [profile?.name, user?.email]);
+    const cleaned = cleanFullName(profile?.name || '', profile?.register_number || '');
+    return cleaned || getGreetingDisplayName(profile, user, role);
+  }, [profile, user, role]);
 
   const cleanFirstName = useMemo(() => {
-    return cleanName.split(' ')[0] || 'User';
-  }, [cleanName]);
+    return getGreetingDisplayName(profile, user, role);
+  }, [profile, user, role]);
 
   // Real-time notifications subscription
   useEffect(() => {
@@ -374,7 +373,6 @@ export default function Navbar() {
                 : '/'
             }
             className="flex items-center gap-3 group shrink-0 select-none"
-            aria-label="Campus Connect Home"
           >
             <div className="w-10 h-10 rounded-full bg-white dark:bg-surface-2 p-0.5 border border-line shadow-xs transition-transform duration-200 group-hover:scale-105 shrink-0 overflow-hidden flex items-center justify-center">
               <img

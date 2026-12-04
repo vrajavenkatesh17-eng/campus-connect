@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from './supabase';
+import { validateNickname } from '../utils/nickname';
 
 export const profileService = {
   /**
@@ -37,14 +38,23 @@ export const profileService = {
   },
 
   /**
-   * Updates user's own profile (only harmless fields: name, department_id, year, register_number, phone)
+   * Updates user's own profile (only harmless fields: name, nickname, department_id, year, register_number, phone)
    */
-  async updateOwnProfile(userId, { name, department_id, year, register_number, phone }, currentRole = null) {
+  async updateOwnProfile(userId, { name, nickname, department_id, year, register_number, phone }, currentRole = null) {
     if (!isSupabaseConfigured) throw new Error('Supabase not configured.');
 
     const parsedYear = year ? parseInt(year, 10) : null;
     const trimmedReg = register_number ? register_number.trim() : null;
     const trimmedName = name ? name.trim() : '';
+
+    let validatedNickname;
+    if (nickname !== undefined) {
+      const nickResult = validateNickname(nickname || '');
+      if (!nickResult.valid) {
+        throw new Error(nickResult.error || 'Invalid nickname.');
+      }
+      validatedNickname = nickResult.value;
+    }
 
     // If role not passed, check existing profile to accurately compute is_profile_complete
     let userRole = currentRole;
@@ -66,17 +76,23 @@ export const profileService = {
       ? Boolean(trimmedName && (department_id || userRole === 'admin'))
       : Boolean(trimmedName && department_id && parsedYear && trimmedReg);
 
+    const updateFields = {
+      name: trimmedName,
+      department_id: department_id || null,
+      year: parsedYear,
+      register_number: trimmedReg,
+      phone: phone ? phone.trim() : null,
+      is_profile_complete: isComplete,
+      updated_at: new Date().toISOString(),
+    };
+
+    if (nickname !== undefined) {
+      updateFields.nickname = validatedNickname;
+    }
+
     const { data, error } = await supabase
       .from('profiles')
-      .update({
-        name: trimmedName,
-        department_id: department_id || null,
-        year: parsedYear,
-        register_number: trimmedReg,
-        phone: phone ? phone.trim() : null,
-        is_profile_complete: isComplete,
-        updated_at: new Date().toISOString(),
-      })
+      .update(updateFields)
       .eq('id', userId)
       .select('*, departments(id, code, name)')
       .single();

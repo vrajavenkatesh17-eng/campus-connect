@@ -49,16 +49,18 @@ serve(async (req: Request) => {
           start_time,
           venue:venue_id(name),
           registrations:registrations(
+            status,
             student:student_id(email, name)
           )
         `)
         .eq("status", "approved")
+        .eq("registrations.status", "registered")
         .gte("start_time", new Date().toISOString())
         .lte("start_time", new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString());
 
       if (!evErr && upcomingEvents) {
         for (const ev of upcomingEvents) {
-          const registeredStudents = ev.registrations || [];
+          const registeredStudents = (ev.registrations || []).filter((r: any) => r.status === "registered");
           for (const reg of registeredStudents) {
             const student = reg.student;
             if (student?.email) {
@@ -74,12 +76,12 @@ serve(async (req: Request) => {
                     to: [student.email],
                     subject: `Reminder: "${ev.title}" starting soon at FXEC`,
                     html: `
-                      <div style="font-family: sans-serif; color: #1e293b; max-width: 600px; margin: 0 auto; padding: 20px;">
-                        <h2 style="color: #800020;">Francis Xavier Engineering College</h2>
-                        <h3>Upcoming Guest Lecture Reminder</h3>
+                      <div style="font-family: sans-serif; color: #0E1A33; max-width: 600px; margin: 0 auto; padding: 20px;">
+                        <h2 style="color: #14529E;">Francis Xavier Engineering College</h2>
+                        <h3>Upcoming Event Reminder</h3>
                         <p>Dear ${student.name || "Student"},</p>
-                        <p>This is a reminder that your registered guest lecture <strong>"${ev.title}"</strong> is scheduled for:</p>
-                        <p style="background: #f8fafc; padding: 12px; border-left: 4px solid #800020;">
+                        <p>This is a reminder that your registered event <strong>"${ev.title}"</strong> is scheduled for:</p>
+                        <p style="background: #F7F8FB; padding: 12px; border-left: 4px solid #F1B937;">
                           <strong>Time:</strong> ${new Date(ev.start_time).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}<br/>
                           <strong>Venue:</strong> ${ev.venue?.name || "Campus Auditorium"}
                         </p>

@@ -20,8 +20,8 @@ export default function AppSpotlightCard({
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
 
-  // Spotlight color derived from active theme primary token
-  const dynamicSpotlight = isDark ? 'rgba(201, 93, 120, 0.22)' : 'rgba(122, 18, 48, 0.12)';
+  // Spotlight color derived from active theme primary token (Navy)
+  const dynamicSpotlight = isDark ? 'rgba(91, 147, 230, 0.20)' : 'rgba(20, 82, 158, 0.12)';
 
   return (
     <div

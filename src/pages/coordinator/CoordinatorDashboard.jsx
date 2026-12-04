@@ -161,6 +161,9 @@ export default function CoordinatorDashboard() {
     if (statusFilter === 'pending') {
       return events.filter((e) => e.status === 'pending');
     }
+    if (statusFilter === 'draft') {
+      return events.filter((e) => e.status === 'draft');
+    }
     return events;
   }, [events, statusFilter]);
 
@@ -170,6 +173,7 @@ export default function CoordinatorDashboard() {
     const start = new Date(evt.start_time);
     const end = evt.end_time ? new Date(evt.end_time) : new Date(start.getTime() + 2 * 3600000);
 
+    if (evt.status === 'draft') return 'draft';
     if (evt.status === 'rejected') return 'rejected';
     if (evt.status === 'cancelled') return 'cancelled';
     if (evt.status === 'pending') return 'pending';
@@ -462,6 +466,7 @@ export default function CoordinatorDashboard() {
                 { value: 'upcoming', label: 'Upcoming' },
                 { value: 'completed', label: 'Completed' },
                 { value: 'pending', label: 'Pending' },
+                { value: 'draft', label: 'Drafts' },
               ]}
               value={statusFilter}
               onChange={(val) => setStatusFilter(val)}
@@ -591,10 +596,10 @@ export default function CoordinatorDashboard() {
                                   </Button>
                                 </Link>
                               )}
-                              {state === 'upcoming' && (
+                              {(state === 'upcoming' || state === 'draft') && (
                                 <Link to={`/coordinator/events/${evt.id}/edit`}>
                                   <Button variant="secondary" size="sm" className="h-8 text-xs">
-                                    Edit
+                                    {state === 'draft' ? 'Resume Draft' : 'Edit'}
                                   </Button>
                                 </Link>
                               )}

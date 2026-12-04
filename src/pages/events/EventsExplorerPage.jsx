@@ -79,37 +79,6 @@ export default function EventsExplorerPage() {
     }
   }, [searchParams]);
 
-  // Calendar specific state
-  const [calendarEvents, setCalendarEvents] = useState([]);
-  const [isLoadingCalendar, setIsLoadingCalendar] = useState(false);
-
-  useEffect(() => {
-    if (activeTab === 'calendar') {
-      setIsLoadingCalendar(true);
-      Promise.all([
-        eventService.getUpcomingEvents(),
-        eventService.getPublicPastEvents(60),
-      ])
-        .then(([upcoming, past]) => {
-          const combined = [...(upcoming || []), ...(past || [])];
-          const seen = new Set();
-          const unique = [];
-          for (const ev of combined) {
-            if (ev?.id && !seen.has(ev.id)) {
-              seen.add(ev.id);
-              unique.push(ev);
-            }
-          }
-          setCalendarEvents(unique);
-          setIsLoadingCalendar(false);
-        })
-        .catch(() => {
-          setCalendarEvents([]);
-          setIsLoadingCalendar(false);
-        });
-    }
-  }, [activeTab]);
-
   // Debounce search query
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -221,16 +190,7 @@ export default function EventsExplorerPage() {
 
         {activeTab === 'calendar' ? (
           <div className="space-y-6">
-            {isLoadingCalendar ? (
-              <div className="flex flex-col items-center justify-center py-20 bg-surface rounded-[24px] border border-line">
-                <Spinner size="lg" />
-                <p className="mt-4 text-sm text-muted">Loading schedule and calendar events...</p>
-              </div>
-            ) : (
-              <div className="bg-surface rounded-[24px] border border-line p-4 sm:p-8 shadow-xs">
-                <EventCalendar events={calendarEvents} />
-              </div>
-            )}
+            <EventCalendar />
           </div>
         ) : (
           <>

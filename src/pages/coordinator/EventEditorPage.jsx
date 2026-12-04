@@ -139,6 +139,7 @@ export default function EventEditorPage() {
             setSeatCapacity(evt.seat_capacity?.toString() || '100');
             setIsAllDepartments(evt.is_all_departments !== false);
             setSelectedDeptIds(evt.event_departments?.map((d) => d.department?.id || d.department_id) || []);
+            setRegistrationDeadline(evt.registration_deadline ? evt.registration_deadline.split('T')[0] : '');
             setExistingPosterUrl(evt.poster_url);
 
             if (evt.speakers) {
@@ -207,6 +208,7 @@ export default function EventEditorPage() {
         is_all_departments: isAllDepartments,
         start_time: startIso || new Date(Date.now() + 86400000).toISOString(),
         end_time: endIso || new Date(Date.now() + 90000000).toISOString(),
+        registration_deadline: registrationDeadline ? new Date(`${registrationDeadline}T23:59:59+05:30`).toISOString() : null,
         seat_capacity: parseInt(seatCapacity, 10) || 100,
         speaker_consent: speakerConsent,
         status: 'draft',
@@ -337,6 +339,9 @@ export default function EventEditorPage() {
       if (!isAllDepartments && selectedDeptIds.length === 0) {
         errs.departments = 'Select at least one department or toggle All Departments.';
       }
+      if (registrationDeadline && eventDate && registrationDeadline > eventDate) {
+        errs.registrationDeadline = 'Registration deadline cannot be after the event date.';
+      }
     }
 
     return errs;
@@ -383,6 +388,7 @@ export default function EventEditorPage() {
         is_all_departments: isAllDepartments,
         start_time: startIso,
         end_time: endIso,
+        registration_deadline: registrationDeadline ? new Date(`${registrationDeadline}T23:59:59+05:30`).toISOString() : null,
         seat_capacity: parseInt(seatCapacity, 10),
         existing_poster_url: existingPosterUrl,
         speaker_id: speakerId,
@@ -701,7 +707,8 @@ export default function EventEditorPage() {
                   type="date"
                   value={registrationDeadline}
                   onChange={(e) => setRegistrationDeadline(e.target.value)}
-                  helper="Date after which new student registrations close"
+                  error={errors.registrationDeadline}
+                  helperText="Date after which new student registrations close"
                 />
 
                 {/* Department Targeting */}
