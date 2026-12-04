@@ -13,23 +13,26 @@ import Stepper, { Step } from '../ui/Stepper/Stepper';
 export { Step };
 
 export default function AppStepper({
-  steps = [],
-  activeStep = 0,
+  steps: _steps = [],
+  activeStep,
+  step,
   onStepChange,
+  width = '100%',
   className = '',
   children,
   ...props
 }) {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
+  const controlledStep = typeof activeStep === 'number' ? activeStep : step;
 
   return (
     <div className={`w-full ${className}`}>
       <Stepper
-        steps={steps}
-        activeStep={activeStep}
+        step={controlledStep}
         onStepChange={onStepChange}
         theme={isDark ? 'dark' : 'light'}
+        width={width}
         className="w-full"
         {...props}
       >

@@ -12,6 +12,7 @@ import SpringCheck from '../ui/SpringCheck/SpringCheck';
 
 export default function AppCheck({
   label = '',
+  helper = '',
   checked,
   defaultChecked = false,
   onChange,
@@ -26,7 +27,7 @@ export default function AppCheck({
   const isDark = resolvedTheme === 'dark';
 
   return (
-    <div className={`inline-flex items-center ${disabled ? 'opacity-50 pointer-events-none' : ''} ${className}`}>
+    <div className={`flex flex-col ${disabled ? 'opacity-50 pointer-events-none' : ''} ${className}`}>
       <SpringCheck
         label={label}
         checked={checked}
@@ -42,6 +43,7 @@ export default function AppCheck({
         ariaLabel={label || 'Checkbox'}
         {...props}
       />
+      {helper ? <p className="text-xs text-muted mt-1">{helper}</p> : null}
     </div>
   );
 }

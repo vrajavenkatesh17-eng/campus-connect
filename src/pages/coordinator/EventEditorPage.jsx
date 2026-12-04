@@ -26,6 +26,7 @@ import AppStepper, { Step } from '../../components/app/AppStepper';
 import AppButton from '../../components/app/AppButton';
 import AppSelect from '../../components/app/AppSelect';
 import AppSwitch from '../../components/app/AppSwitch';
+import AppCheck from '../../components/app/AppCheck';
 import Card, { CardHeader, CardTitle, CardDescription, CardContent } from '../../components/common/Card';
 import Input from '../../components/common/Input';
 import Textarea from '../../components/common/Textarea';
@@ -467,6 +468,7 @@ export default function EventEditorPage() {
         <AppStepper
           activeStep={activeStep}
           onStepChange={handleStepChange}
+          showFooter={false}
         >
           {/* STEP 1: BASICS */}
           <Step title="Basics" description="Title & Schedule">
@@ -627,6 +629,8 @@ export default function EventEditorPage() {
                     onChange={(checked) => setSpeakerConsent(checked)}
                     label="Speaker Consent for Public Institutional Showcase"
                     helper="Speaker agreed to have their name, credentials, and headshot featured in the public landing showcase"
+                    strike="none"
+                    doneOpacity={1}
                   />
                 </div>
 
