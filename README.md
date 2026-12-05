@@ -246,5 +246,3 @@ In your GitHub repo under **Settings > Secrets and variables > Actions**, add:
 
 * **Krish (Krishna Raja V)** — Lead Software Architect & Systems Inventor ([v.rajavenkatesh17@gmail.com](mailto:v.rajavenkatesh17@gmail.com))
 * **Ihsan** — Co-Architect & Security Researcher  
-**Department of Computer Science & Engineering**  
-**Francis Xavier Engineering College (Autonomous)**, Tirunelveli, Tamil Nadu, India.
