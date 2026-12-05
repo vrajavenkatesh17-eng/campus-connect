@@ -139,16 +139,17 @@ export default function AllowlistPanel() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-muted mb-1">
-                Institutional Email <span className="text-red-500">*</span>
+              <label htmlFor="allowlist-email" className="block text-xs font-semibold text-muted mb-1">
+                Institutional Email <span className="text-danger">*</span>
               </label>
               <input
+                id="allowlist-email"
                 type="email"
                 required
                 placeholder="faculty@francisxavier.ac.in"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full text-xs border border-line rounded-lg px-2.5 py-1.5 focus:outline-hidden focus:border-primary"
+                className="w-full min-h-[44px] text-xs border border-line rounded-lg px-3 py-2 bg-surface text-ink placeholder:text-muted focus:outline-hidden focus:border-primary"
               />
             </div>
 
@@ -175,13 +176,14 @@ export default function AllowlistPanel() {
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-muted mb-1">Notes / Designation</label>
+              <label htmlFor="allowlist-notes" className="block text-xs font-semibold text-muted mb-1">Notes / Designation</label>
               <input
+                id="allowlist-notes"
                 type="text"
                 placeholder="e.g. HOD CSE or Dean"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full text-xs border border-line rounded-lg px-2.5 py-1.5 focus:outline-hidden focus:border-primary"
+                className="w-full min-h-[44px] text-xs border border-line rounded-lg px-3 py-2 bg-surface text-ink placeholder:text-muted focus:outline-hidden focus:border-primary"
               />
             </div>
 
@@ -214,7 +216,7 @@ export default function AllowlistPanel() {
             <Badge variant="danger" size="sm" className="text-xs">Highest Authority</Badge>
           </div>
 
-          <div className="pt-3 overflow-x-auto">
+          <div data-scroll-container="true" className="pt-3 overflow-x-auto scroll-shadow-x">
             {allowlists.admins.length === 0 ? (
               <p className="text-xs text-muted py-4 text-center">No admins registered in allowlist table.</p>
             ) : (
@@ -238,8 +240,9 @@ export default function AllowlistPanel() {
                       <td className="py-2.5 text-right">
                         <Button
                           variant="ghost"
-                          size="xs"
-                          className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                          size="sm"
+                          aria-label={`Remove ${adm.email}`}
+                          className="text-danger hover:text-danger hover:bg-danger-soft"
                           onClick={() => handleRemoveEmail('admin', adm.email)}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -265,7 +268,7 @@ export default function AllowlistPanel() {
             <Badge variant="info" size="sm" className="text-xs">Faculty Role</Badge>
           </div>
 
-          <div className="pt-3 overflow-x-auto">
+          <div data-scroll-container="true" className="pt-3 overflow-x-auto scroll-shadow-x">
             {allowlists.coordinators.length === 0 ? (
               <p className="text-xs text-muted py-4 text-center">No coordinators in allowlist table.</p>
             ) : (
@@ -295,8 +298,9 @@ export default function AllowlistPanel() {
                       <td className="py-2.5 text-right">
                         <Button
                           variant="ghost"
-                          size="xs"
-                          className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                          size="sm"
+                          aria-label={`Remove ${coord.email}`}
+                          className="text-danger hover:text-danger hover:bg-danger-soft"
                           onClick={() => handleRemoveEmail('coordinator', coord.email)}
                         >
                           <Trash2 className="w-3.5 h-3.5" />

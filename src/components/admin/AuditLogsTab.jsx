@@ -201,44 +201,47 @@ export default function AuditLogsTab() {
 
           {/* Actor Search */}
           <div>
-            <label className="block text-xs font-semibold text-muted mb-1">
+            <label htmlFor="audit-actor-search" className="block text-xs font-semibold text-muted mb-1">
               Search Actor (Name / Email)
             </label>
             <div className="relative">
               <input
+                id="audit-actor-search"
                 type="text"
                 placeholder="e.g. John or admin@fxec..."
                 value={actorSearch}
                 onChange={(e) => setActorSearch(e.target.value)}
-                className="w-full text-xs border border-line rounded-lg pl-8 pr-2.5 py-1.5 focus:outline-hidden focus:border-primary"
+                className="w-full min-h-[44px] text-xs border border-line rounded-lg pl-8 pr-3 py-2 bg-surface text-ink placeholder:text-muted focus:outline-hidden focus:border-primary"
               />
-              <Search className="w-3.5 h-3.5 text-muted absolute left-2.5 top-2.5" />
+              <Search className="w-3.5 h-3.5 text-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
 
           {/* Start Date */}
           <div>
-            <label className="block text-xs font-semibold text-muted mb-1">
+            <label htmlFor="audit-start-date" className="block text-xs font-semibold text-muted mb-1">
               Start Date
             </label>
             <input
+              id="audit-start-date"
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="w-full text-xs border border-line rounded-lg px-2.5 py-1.5 focus:outline-hidden focus:border-primary"
+              className="w-full min-h-[44px] text-xs border border-line rounded-lg px-3 py-2 bg-surface text-ink focus:outline-hidden focus:border-primary"
             />
           </div>
 
           {/* End Date */}
           <div>
-            <label className="block text-xs font-semibold text-muted mb-1">
+            <label htmlFor="audit-end-date" className="block text-xs font-semibold text-muted mb-1">
               End Date
             </label>
             <input
+              id="audit-end-date"
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="w-full text-xs border border-line rounded-lg px-2.5 py-1.5 focus:outline-hidden focus:border-primary"
+              className="w-full min-h-[44px] text-xs border border-line rounded-lg px-3 py-2 bg-surface text-ink focus:outline-hidden focus:border-primary"
             />
           </div>
         </div>
@@ -277,7 +280,7 @@ export default function AuditLogsTab() {
             </div>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="overflow-x-auto">
+            <div data-scroll-container="true" className="overflow-x-auto scroll-shadow-x">
               <table className="w-full text-left text-xs">
                 <thead className="bg-surface-2 text-muted border-b border-line uppercase text-xs font-semibold tracking-wider">
                   <tr>

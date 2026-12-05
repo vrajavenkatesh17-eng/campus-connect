@@ -140,7 +140,7 @@ export default function StudentCertificatesPage() {
     >
       <div className="space-y-8">
         {/* Hidden QR Code Canvas container for crisp PDF generation */}
-        <div style={{ position: 'absolute', left: '-9999px', top: '-9999px' }}>
+        <div aria-hidden="true" style={{ position: 'fixed', left: '-9999px', top: '-9999px' }}>
           {issuedCertificates.map((cert) => (
             <QRCodeCanvas
               key={cert.certificate_code}
@@ -148,6 +148,7 @@ export default function StudentCertificatesPage() {
               value={`${window.location.origin}/verify/${cert.certificate_code}`}
               size={200}
               level="M"
+              title={`Verification QR code for ${cert.certificate_code}`}
             />
           ))}
         </div>
@@ -190,11 +191,11 @@ export default function StudentCertificatesPage() {
                     </div>
 
                     <div className="flex items-center justify-between pt-2 border-t border-line">
-                      <span className="text-xs text-emerald-700 font-semibold flex items-center gap-1">
+                      <span className="text-xs text-success font-semibold flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5" /> Attendance Verified
                       </span>
                       <Button
-                        size="xs"
+                        size="sm"
                         variant="primary"
                         isLoading={isClaiming}
                         onClick={() => handleClaimCertificate(ev.id)}

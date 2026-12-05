@@ -17,6 +17,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { eventService } from '../../services/eventService';
+import { profileService } from '../../services/profileService';
 import { attendanceService } from '../../services/attendanceService';
 import { pointsService } from '../../services/pointsService';
 import { certificateService } from '../../services/certificateService';
@@ -96,7 +97,7 @@ export default function StudentDashboard() {
         pointsService.getStudentPointsSummary(user?.id).catch(() => ({ totalPoints: 0, history: [] })),
         pointsService.getLeaderboard(null, 100).catch(() => []),
         eventService.getNotifications().catch(() => []),
-        eventService.getDepartments().catch(() => []),
+        profileService.getDepartments().catch(() => []),
       ]);
 
       setNextEvent(nextEvt);
@@ -170,10 +171,10 @@ export default function StudentDashboard() {
     totalPoints >= 300
       ? 'Platinum Scholar'
       : totalPoints >= 150
-      ? 'Gold Achiever'
-      : totalPoints >= 50
-      ? 'Silver Explorer'
-      : 'Bronze Participant';
+        ? 'Gold Achiever'
+        : totalPoints >= 50
+          ? 'Silver Explorer'
+          : 'Bronze Participant';
 
   // Certified hours (2 hrs per verified attendance)
   const totalCertifiedHours = attendances.length * 2;
@@ -437,7 +438,7 @@ export default function StudentDashboard() {
                 </div>
 
                 <div className="pt-4 border-t border-line">
-                  <Link to="/student/points">
+                  <Link to="/student/points" className="block w-full">
                     <Button variant="outline" size="sm" className="w-full text-xs justify-between">
                       <span>View Leaderboard</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -469,7 +470,7 @@ export default function StudentDashboard() {
                 </div>
 
                 <div className="pt-4 border-t border-line">
-                  <Link to="/student/certificates">
+                  <Link to="/student/certificates" className="block w-full">
                     <Button variant="outline" size="sm" className="w-full text-xs justify-between">
                       <span>Claim Certificates</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -598,7 +599,7 @@ export default function StudentDashboard() {
                           </span>
                         </div>
 
-                        <Link to={`/events/${evt.id}`}>
+                        <Link to={`/events/${evt.id}`} className="block w-full">
                           <Button
                             variant="secondary"
                             size="sm"

@@ -74,8 +74,9 @@
   justify-content: center;
   gap: 8px;
   min-width: 0;
-  height: 40px;
-  padding: 0 10px;
+  min-height: 44px;
+  height: auto;
+  padding: 6px 10px;
   box-sizing: border-box;
   border: none;
   border-radius: var(--stepper-tile-radius);

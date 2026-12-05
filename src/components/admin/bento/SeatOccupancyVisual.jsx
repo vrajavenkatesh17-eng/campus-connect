@@ -60,12 +60,12 @@ export default function SeatOccupancyVisual({ data = {} }) {
       </div>
 
       {/* Numerical Details beside the ring */}
-      <div className="flex flex-col justify-center space-y-1 min-w-0">
-        <div className="text-xs text-muted font-medium leading-tight">
-          <strong className="text-ink font-bold text-sm block">
+      <div className="flex flex-col justify-center space-y-1.5 min-w-0">
+        <div className="text-xs text-muted font-medium leading-snug space-y-0.5">
+          <strong className="text-ink font-bold text-sm block leading-snug">
             {filled.toLocaleString()} of {total.toLocaleString()}
           </strong>
-          <span>seats occupied</span>
+          <span className="block">seats occupied</span>
         </div>
         <span className="inline-block text-xs font-bold text-primary uppercase tracking-wider">
           Venue Capacity

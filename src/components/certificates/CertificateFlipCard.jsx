@@ -32,16 +32,21 @@ export default function CertificateFlipCard({
   return (
     <div className="w-full [perspective:1200px] select-none">
       <div
-        className={`relative w-full h-[400px] transition-transform duration-700 [transform-style:preserve-3d] ${
+        className={`relative w-full min-h-[26rem] transition-transform duration-700 [transform-style:preserve-3d] ${
           isFlipped ? '[transform:rotateY(180deg)]' : ''
         }`}
       >
         {/* ================= FRONT SIDE ================= */}
-        <div className="absolute inset-0 [backface-visibility:hidden] rounded-[24px] bg-surface border border-line p-6 flex flex-col justify-between shadow-xs hover:border-primary/40 transition-colors">
+        <div
+          aria-hidden={isFlipped}
+          className={`absolute inset-0 [backface-visibility:hidden] rounded-[24px] bg-surface border border-line p-6 flex flex-col justify-between shadow-xs hover:border-primary/40 transition-colors ${
+            isFlipped ? 'pointer-events-none invisible' : ''
+          }`}
+        >
           {/* Top Border Hairline & Header */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between pb-3 border-b border-line">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-line">
+              <div className="flex items-center gap-2 min-w-0">
                 <div className="w-7 h-7 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center text-gold">
                   <Award className="w-4 h-4" />
                 </div>
@@ -95,8 +100,9 @@ export default function CertificateFlipCard({
 
             <Button
               variant="secondary"
-              size="xs"
+              size="sm"
               onClick={() => setIsFlipped(true)}
+              tabIndex={isFlipped ? -1 : undefined}
               className="gap-1.5"
             >
               <RotateCw className="w-3.5 h-3.5" />
@@ -106,7 +112,12 @@ export default function CertificateFlipCard({
         </div>
 
         {/* ================= BACK SIDE ================= */}
-        <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] rounded-[24px] bg-surface border border-line p-6 flex flex-col justify-between shadow-xs">
+        <div
+          aria-hidden={!isFlipped}
+          className={`absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] rounded-[24px] bg-surface border border-line p-6 flex flex-col justify-between shadow-xs ${
+            !isFlipped ? 'pointer-events-none invisible' : ''
+          }`}
+        >
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-line">
               <div className="flex items-center gap-1.5 text-success font-semibold text-xs">
@@ -115,8 +126,9 @@ export default function CertificateFlipCard({
               </div>
               <Button
                 variant="ghost"
-                size="xs"
+                size="sm"
                 onClick={() => setIsFlipped(false)}
+                tabIndex={!isFlipped ? -1 : undefined}
                 className="gap-1 text-muted hover:text-ink"
               >
                 <RotateCw className="w-3.5 h-3.5" />
@@ -132,6 +144,7 @@ export default function CertificateFlipCard({
                   size={140}
                   level="M"
                   includeMargin={false}
+                  title={`Verification QR code for ${code}`}
                 />
               </div>
 

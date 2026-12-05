@@ -25,6 +25,7 @@ function supportsWebGL2AndMotion() {
 function ScrollSnapFallback({ items }) {
   return (
     <div
+      data-scroll-container="true"
       className="w-full h-full flex items-center gap-4 overflow-x-auto snap-x snap-mandatory px-4 sm:px-6 pb-4"
       role="region"
       aria-label="Event moments gallery"
@@ -49,7 +50,7 @@ function ScrollSnapFallback({ items }) {
               </span>
             )}
             {item.featured && (
-              <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[12px] font-bold shadow-xs">
+              <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-surface text-ink border border-line text-xs font-bold shadow-xs">
                 Featured
               </span>
             )}
@@ -141,16 +142,17 @@ export default function MomentsSection({ className = '' }) {
         {/* Dynamic Academic Year Period Chips */}
         {periods.length > 0 && (
           <div
-            className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none"
-            role="tablist"
+            className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
+            role="group"
             aria-label="Moments academic periods"
+            data-scroll-container="true"
           >
             <AppButton
               variant={selectedPeriod === null ? 'primary' : 'secondary'}
               size="sm"
               onClick={() => setSelectedPeriod(null)}
               className="rounded-full text-xs shrink-0"
-              aria-selected={selectedPeriod === null}
+              aria-pressed={selectedPeriod === null}
             >
               Latest
             </AppButton>
@@ -161,7 +163,7 @@ export default function MomentsSection({ className = '' }) {
                 size="sm"
                 onClick={() => setSelectedPeriod(p.period)}
                 className="rounded-full text-xs shrink-0"
-                aria-selected={selectedPeriod === p.period}
+                aria-pressed={selectedPeriod === p.period}
               >
                 AY {p.period}
               </AppButton>

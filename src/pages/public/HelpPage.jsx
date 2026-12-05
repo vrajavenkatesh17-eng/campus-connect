@@ -114,7 +114,7 @@ export default function HelpPage() {
   };
 
   return (
-    <div className="py-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="py-10 w-full min-w-0 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
       <PageHeader
         title="Help & Knowledge Base"
         subtitle="Frequently asked questions and step-by-step guides for students, faculty coordinators, and staff"
@@ -122,8 +122,8 @@ export default function HelpPage() {
       />
 
       {/* Search & Filter Controls */}
-      <div className="flex flex-col sm:flex-row items-center gap-4 justify-between">
-        <div className="w-full sm:w-80">
+      <div className="flex flex-col lg:flex-row lg:items-center gap-4 justify-between w-full min-w-0">
+        <div className="w-full lg:w-72 shrink-0">
           <Input
             icon={Search}
             placeholder="Search FAQs, features, rules..."
@@ -132,11 +132,13 @@ export default function HelpPage() {
           />
         </div>
 
-        <AppSegmented
-          options={FAQ_CATEGORIES}
-          value={selectedCategory}
-          onChange={setSelectedCategory}
-        />
+        <div className="w-full lg:flex-1 min-w-0 overflow-hidden">
+          <AppSegmented
+            options={FAQ_CATEGORIES}
+            value={selectedCategory}
+            onChange={setSelectedCategory}
+          />
+        </div>
       </div>
 
       {/* FAQ Accordion List */}
@@ -163,9 +165,9 @@ export default function HelpPage() {
                       toggleAccordion(idx);
                     }
                   }}
-                  className="w-full text-left p-5 flex items-center justify-between gap-4 select-none hover:bg-surface-2/50 transition-colors cursor-pointer"
+                  className="w-full min-h-[44px] text-left p-5 flex items-center justify-between gap-4 select-none hover:bg-surface-2/50 transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <span className="font-serif font-bold text-base text-ink">
                       {faq.question}
                     </span>

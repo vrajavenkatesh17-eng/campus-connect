@@ -84,7 +84,7 @@ export default function MaintenanceGuard({ children }) {
   // Admins always bypass maintenance mode to allow administrative access
   if (isMaintenanceActive && role !== 'admin') {
     return (
-      <div className="min-h-screen bg-bg flex items-center justify-center p-4 sm:p-6 select-none">
+      <div className="min-h-dvh bg-bg flex items-center justify-center p-4 sm:p-6 select-none">
         <Card className="max-w-md w-full border border-line bg-surface rounded-[24px] shadow-sm text-center">
           <CardContent className="p-8 space-y-6">
             <div className="w-16 h-16 rounded-[20px] bg-warning-soft text-warning flex items-center justify-center mx-auto border border-warning/20 shadow-xs">

@@ -287,7 +287,7 @@ export default function SloshGauge({
       ) : null}
       <div ref={liquid} className="slosh-gauge__liquid" aria-hidden="true">
         {showValue ? (
-          <span ref={textB} className="slosh-gauge__value">
+          <span ref={textB} className="slosh-gauge__value" aria-hidden="true">
             {label}
           </span>
         ) : null}

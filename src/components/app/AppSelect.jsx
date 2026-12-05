@@ -7,7 +7,6 @@
  */
 
 import React from 'react';
-import { useTheme } from '../../context/ThemeContext';
 import GlideSelect from '../ui/GlideSelect/GlideSelect';
 
 export default function AppSelect({
@@ -28,9 +27,6 @@ export default function AppSelect({
   id,
   ...props
 }) {
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === 'dark';
-
   // Support both options array and <option> children
   const parsedOptions = React.useMemo(() => {
     if (options && options.length > 0) return options;
@@ -69,7 +65,7 @@ export default function AppSelect({
         </label>
       )}
 
-      <div className={`relative ${className}`}>
+      <div className={`relative w-full min-w-0 [&_.glide-select]:w-full [&_.glide-select]:max-w-full [&_.glide-select__trigger]:w-full [&_.glide-select__trigger]:justify-between [&_.glide-select__trigger]:min-h-[44px] [&_.glide-select__trigger]:border [&_.glide-select__trigger]:border-line ${className}`}>
         <GlideSelect
           options={parsedOptions}
           value={value}
@@ -78,10 +74,10 @@ export default function AppSelect({
           placeholder={placeholder}
           size={size}
           radius={radius}
-          surfaceColor={isDark ? '#070D1C' : '#FFFFFF'} // surface
-          highlightColor={isDark ? '#0E1730' : '#EEF2FB'} // surface-2
-          accentColor={isDark ? '#5B93E6' : '#14529E'} // primary
-          textColor={isDark ? '#EEF2FB' : '#0E1A33'} // ink
+          surfaceColor="rgb(var(--surface))"
+          highlightColor="rgb(var(--surface-2))"
+          accentColor="rgb(var(--primary))"
+          textColor="rgb(var(--ink))"
           disabled={disabled}
           ariaLabel={label || 'Select option'}
           {...props}

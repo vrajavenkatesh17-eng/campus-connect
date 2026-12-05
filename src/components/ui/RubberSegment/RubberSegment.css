@@ -6,12 +6,12 @@
   --rs-radius: 10px;
   --rs-inset: 3px;
   --rs-thumb-radius: 7px;
-  --rs-h: 36px;
-  --rs-font: 13px;
+  --rs-h: 50px;
+  --rs-font: 0.875rem;
   --rs-pad: 14px;
   --rs-min: 44px;
-  --rs-idle: 0.7;
-  --rs-hover: 0.9;
+  --rs-idle: 1;
+  --rs-hover: 1;
   --rs-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   position: relative;

@@ -314,7 +314,7 @@ export default function LiveProjectorPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-navy-deep flex flex-col items-center justify-center space-y-4 text-white">
+      <div className="min-h-dvh bg-navy-deep flex flex-col items-center justify-center space-y-4 text-white">
         <Spinner size="lg" />
         <p className="text-xs font-semibold text-neutral-400">Initializing Live Attendance Projector...</p>
       </div>
@@ -324,7 +324,7 @@ export default function LiveProjectorPage() {
   // Unauthorized State
   if (!isAuthorized) {
     return (
-      <div className="min-h-screen bg-navy-deep flex flex-col items-center justify-center p-6 text-white text-center space-y-4">
+      <div className="min-h-dvh bg-navy-deep flex flex-col items-center justify-center p-6 text-white text-center space-y-4">
         <div className="w-16 h-16 rounded-full bg-red-500/20 text-red-400 border border-red-500/30 flex items-center justify-center mx-auto">
           <Lock className="w-8 h-8" />
         </div>
@@ -342,7 +342,7 @@ export default function LiveProjectorPage() {
   // Outside Window State
   if (!isInsideWindow) {
     return (
-      <div className="min-h-screen bg-navy-deep flex flex-col items-center justify-center p-6 text-white text-center space-y-5">
+      <div className="min-h-dvh bg-navy-deep flex flex-col items-center justify-center p-6 text-white text-center space-y-5">
         <div className="w-16 h-16 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center mx-auto">
           <Clock className="w-8 h-8" />
         </div>
@@ -385,7 +385,7 @@ export default function LiveProjectorPage() {
   return (
     <div
       ref={containerRef}
-      className="min-h-screen bg-navy-deep text-white flex flex-col justify-between p-6 sm:p-10 select-none overflow-hidden"
+      className="min-h-dvh bg-navy-deep text-white flex flex-col justify-between p-6 sm:p-10 select-none overflow-hidden"
     >
       {/* Top Bar: Title, Institution, Fullscreen, Back */}
       <header className="flex items-center justify-between border-b border-white/10 pb-4 max-w-6xl mx-auto w-full">

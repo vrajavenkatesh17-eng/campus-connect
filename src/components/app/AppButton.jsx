@@ -39,12 +39,12 @@ const AppButton = forwardRef(function AppButton(
     'relative inline-flex items-center justify-center font-medium rounded-[12px] transition-all select-none ' +
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ' +
     'disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-[0.98] ' +
-    'min-h-[44px] sm:min-h-0'; // Ensure >=44px touch target on mobile
+    'min-h-[44px] min-w-[44px]'; // Enforce >= 44x44px accessible tap target
 
   const sizeStyles = {
-    sm: 'text-xs px-3 py-1.5 h-8 gap-1.5',
-    md: 'text-sm px-4 py-2 h-10 gap-2',
-    lg: 'text-base px-5 py-2.5 h-12 gap-2.5',
+    sm: 'text-xs px-3.5 py-2 min-h-[44px] gap-1.5',
+    md: 'text-sm px-4 py-2.5 min-h-[44px] gap-2',
+    lg: 'text-base px-5 py-3 min-h-[48px] gap-2.5',
   };
 
   const variantStyles = {
@@ -55,7 +55,7 @@ const AppButton = forwardRef(function AppButton(
     ghost:
       'bg-transparent text-muted hover:text-ink hover:bg-surface-2 border border-transparent',
     danger:
-      'bg-danger text-white hover:opacity-90 shadow-xs border border-transparent font-semibold',
+      'bg-danger text-on-primary hover:opacity-90 shadow-xs border border-transparent font-semibold',
   };
 
   const buttonElement = (

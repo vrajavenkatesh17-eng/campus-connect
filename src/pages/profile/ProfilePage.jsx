@@ -393,7 +393,7 @@ export default function ProfilePage() {
               </span>
               <span
                 className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                  isProfileComplete ? 'bg-success/15 text-success' : 'bg-warning/15 text-warning'
+                  isProfileComplete ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning'
                 }`}
               >
                 {isProfileComplete ? 'Active Pass' : 'Draft Setup'}
@@ -579,14 +579,14 @@ export default function ProfilePage() {
 
             {/* 3. Account Details */}
             <Card className="p-6">
-              <CardHeader className="p-0 pb-4 border-b border-line flex items-center justify-between">
-                <div>
+              <CardHeader className="p-0 pb-4 border-b border-line flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
                   <CardTitle className="text-base font-bold text-ink">3. Account Details</CardTitle>
                   <CardDescription className="text-xs">
                     Institutional Google authentication and assigned role
                   </CardDescription>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs text-muted font-medium">Assigned Role:</span>
                   <Badge variant={role || 'neutral'} size="lg" className="uppercase tracking-wider font-bold">
                     {role || 'Student'}
@@ -718,8 +718,8 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {/* Sticky Save Bar on Mobile (<768px) */}
-      <div className="sm:hidden fixed bottom-0 left-0 right-0 p-3 bg-surface/95 backdrop-blur-md border-t border-line z-40 flex items-center justify-between shadow-lg">
+      {/* Inline Mobile Save Status & Action Bar */}
+      <div className="sm:hidden mt-6 p-3.5 rounded-2xl bg-surface border border-line flex items-center justify-between gap-3 shadow-xs">
         <span className="text-xs text-muted font-medium">
           {hasUnsavedChanges ? 'Unsaved profile edits' : 'Profile up to date'}
         </span>
@@ -729,7 +729,7 @@ export default function ProfilePage() {
           size="sm"
           onClick={handleSubmit}
           isLoading={isLoading}
-          className="text-xs shadow-xs"
+          className="text-xs shadow-xs shrink-0"
         >
           Save Changes
         </Button>

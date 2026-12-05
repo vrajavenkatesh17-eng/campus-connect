@@ -247,7 +247,7 @@ export default function ProfileCompletionPage() {
   const googleAvatar = user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
 
   return (
-    <PageEnter className="py-12 sm:py-20 bg-bg min-h-[calc(100vh-64px)] flex items-center justify-center">
+    <PageEnter className="py-12 sm:py-20 bg-bg min-h-[calc(100dvh-64px)] flex items-center justify-center">
       <PageContainer className="max-w-xl w-full space-y-6">
         <PageHeader
           title={
@@ -285,8 +285,8 @@ export default function ProfileCompletionPage() {
                     </div>
                   )}
                 </div>
-                <div>
-                  <Badge variant="primary" size="sm" className="font-mono text-xs">
+                <div className="w-full min-w-0 max-w-full">
+                  <Badge variant="primary" size="sm" className="font-mono text-xs max-w-full whitespace-normal break-all text-center">
                     {user?.email}
                   </Badge>
                   <p className="text-xs text-muted pt-1">

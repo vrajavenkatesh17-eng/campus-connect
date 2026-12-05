@@ -223,7 +223,7 @@ export default function LoginPage() {
   }, [pastEvents]);
 
   return (
-    <PageEnter className="relative min-h-[calc(100vh-64px)] w-full flex flex-col justify-between overflow-x-hidden">
+    <PageEnter className="relative min-h-[calc(100dvh-64px)] w-full flex flex-col justify-between">
       {/* 1. BACKGROUND: Silk WebGL Canvas (1st Canvas on Page) */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
         <Silk
@@ -398,9 +398,9 @@ export default function LoginPage() {
                 </AppButton>
 
                 {/* Subtle portal routing hint */}
-                <p className="text-xs text-muted text-center">
+                <p className="text-xs text-muted text-center leading-loose">
                   Signing in as <span className="font-semibold text-ink capitalize">{portal}</span> — redirect to{' '}
-                  <code className="px-1.5 py-0.5 rounded bg-surface-2 border border-line text-xs font-mono text-primary dark:text-ink font-semibold">
+                  <code className="inline-block px-1.5 py-0.5 rounded bg-surface-2 border border-line text-xs font-mono text-primary dark:text-ink font-semibold leading-tight">
                     /{portal}
                   </code>
                 </p>
@@ -469,7 +469,7 @@ export default function LoginPage() {
               <p className="text-xs text-muted">Memorable lectures, symposiums & hackathons hosted at FXEC</p>
             </div>
 
-            <div className="w-full">
+            <div className="w-full" data-scroll-container="true">
               <Carousel
                 items={carouselCards}
                 baseWidth={320}

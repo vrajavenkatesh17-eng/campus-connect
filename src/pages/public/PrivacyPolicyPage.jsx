@@ -37,7 +37,7 @@ export default function PrivacyPolicyPage() {
   const { privacyVersion, supportEmail, collegeAddress } = useAppSettings();
 
   return (
-    <PageEnter className="py-10 sm:py-16 bg-bg min-h-[calc(100vh-64px)]">
+    <PageEnter className="py-10 sm:py-16 bg-bg min-h-[calc(100dvh-64px)]">
       <PageContainer className="max-w-4xl space-y-10">
         {/* Page Header */}
         <PageHeader
@@ -370,10 +370,10 @@ export default function PrivacyPolicyPage() {
 
         {/* Footer Navigation */}
         <div className="pt-6 border-t border-line flex flex-wrap items-center justify-between gap-4 text-xs">
-          <Link to="/terms" className="text-primary hover:underline font-semibold">
+          <Link to="/terms" className="inline-flex items-center min-h-[44px] py-2 text-primary hover:underline font-semibold">
             Review Terms of Service &rarr;
           </Link>
-          <Link to="/contact" className="text-muted hover:text-ink transition-colors">
+          <Link to="/contact" className="inline-flex items-center min-h-[44px] py-2 text-muted hover:text-ink transition-colors">
             Contact College Administration
           </Link>
         </div>

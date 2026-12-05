@@ -740,7 +740,7 @@ export default function EventDetailPage() {
                   </div>
                   <Link
                     to={`/speakers/${event.speakers.id || event.speaker_id}`}
-                    className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
+                    className="text-xs font-semibold text-primary hover:underline inline-flex items-center min-h-[44px] px-2 gap-1 shrink-0"
                   >
                     <span>Full Profile</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -763,7 +763,7 @@ export default function EventDetailPage() {
                     <div className="space-y-1 flex-1 min-w-0">
                       <Link
                         to={`/speakers/${event.speakers.id || event.speaker_id}`}
-                        className="text-lg font-bold text-ink hover:text-primary transition-colors"
+                        className="inline-flex items-center min-h-[44px] text-lg font-bold text-ink hover:text-primary transition-colors"
                       >
                         {event.speakers.name}
                       </Link>
@@ -781,7 +781,7 @@ export default function EventDetailPage() {
                         href={event.speakers.linkedin_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-info/10 hover:bg-info/20 text-info rounded-[10px] text-xs font-semibold transition-colors shrink-0"
+                        className="inline-flex items-center min-h-[44px] gap-1.5 px-3.5 py-2 bg-primary-soft hover:bg-primary/20 text-primary rounded-[10px] text-xs font-semibold transition-colors shrink-0"
                       >
                         <Linkedin className="w-3.5 h-3.5 fill-current" />
                         <span>LinkedIn</span>

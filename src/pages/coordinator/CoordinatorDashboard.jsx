@@ -515,7 +515,7 @@ export default function CoordinatorDashboard() {
                           <td className="py-3.5 px-4 font-semibold text-ink max-w-[240px]">
                             <Link
                               to={`/events/${evt.id}`}
-                              className="hover:text-primary transition-colors truncate block"
+                              className="hover:text-primary transition-colors truncate flex items-center min-h-[44px]"
                               title={evt.title}
                             >
                               {evt.title}

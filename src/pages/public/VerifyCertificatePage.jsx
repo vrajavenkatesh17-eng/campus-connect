@@ -179,7 +179,7 @@ export default function VerifyCertificatePage() {
   };
 
   return (
-    <PageEnter className="py-10 sm:py-16 bg-bg min-h-[calc(100vh-64px)] print:py-0 print:bg-white">
+    <PageEnter className="py-10 sm:py-16 bg-bg min-h-[calc(100dvh-64px)] print:py-0 print:bg-white">
       <PageContainer className="max-w-3xl space-y-8 print:max-w-none print:p-0">
         {/* Header - Hidden on Print */}
         <div className="print:hidden">
@@ -204,7 +204,7 @@ export default function VerifyCertificatePage() {
 
           <form onSubmit={handleManualSearch} className="space-y-6">
             {/* 3 Code Slots */}
-            <div className="flex items-center justify-center gap-2 sm:gap-4 select-none" onPaste={handlePaste}>
+            <div className="flex items-center justify-center gap-1.5 sm:gap-4 w-full max-w-sm mx-auto select-none" onPaste={handlePaste}>
               {[0, 1, 2].map((idx) => (
                 <React.Fragment key={idx}>
                   <input
@@ -215,11 +215,11 @@ export default function VerifyCertificatePage() {
                     onChange={(e) => handleSlotChange(idx, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(idx, e)}
                     placeholder="XXXX"
-                    className="w-20 sm:w-28 h-14 sm:h-16 text-center font-mono font-bold text-lg sm:text-2xl text-ink bg-surface-2 border-2 border-line rounded-[14px] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 uppercase transition-all tracking-widest placeholder:text-muted/40"
+                    className="w-full max-w-[5.5rem] sm:max-w-[7rem] flex-1 min-w-0 h-14 sm:h-16 text-center font-mono font-bold text-lg sm:text-2xl text-ink bg-surface-2 border-2 border-line rounded-[14px] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 uppercase transition-all tracking-widest placeholder:text-muted"
                     aria-label={`Certificate code block ${idx + 1}`}
                   />
                   {idx < 2 && (
-                    <span className="text-muted/60 font-bold text-lg sm:text-2xl">
+                    <span className="text-muted font-bold text-lg sm:text-2xl shrink-0">
                       –
                     </span>
                   )}
@@ -368,10 +368,10 @@ export default function VerifyCertificatePage() {
 
         {/* Footer Navigation - Hidden on Print */}
         <div className="pt-6 border-t border-line flex flex-wrap items-center justify-between gap-4 text-xs print:hidden">
-          <Link to="/events" className="text-primary hover:underline font-semibold">
+          <Link to="/events" className="inline-flex items-center min-h-[44px] py-2 text-primary hover:underline font-semibold">
             &larr; Browse Upcoming Campus Events
           </Link>
-          <Link to="/contact" className="text-muted hover:text-ink transition-colors">
+          <Link to="/contact" className="inline-flex items-center min-h-[44px] py-2 text-muted hover:text-ink transition-colors">
             Contact Examination & Certification Office
           </Link>
         </div>

@@ -35,7 +35,7 @@ export default function AuthErrorPage() {
   const friendlyMessage = mapOAuthErrorToFriendlyMessage(rawError);
 
   return (
-    <PageEnter className="py-12 sm:py-20 bg-bg min-h-[calc(100vh-64px)] flex items-center justify-center">
+    <PageEnter className="py-12 sm:py-20 bg-bg min-h-[calc(100dvh-64px)] flex items-center justify-center">
       <PageContainer className="max-w-md w-full space-y-6">
         <PageHeader
           title="Sign-In Interrupted"

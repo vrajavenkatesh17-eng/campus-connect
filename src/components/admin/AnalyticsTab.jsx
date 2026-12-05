@@ -500,7 +500,7 @@ export default function AnalyticsTab() {
               No student activity or points recorded yet.
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div data-scroll-container="true" className="overflow-x-auto scroll-shadow-x">
               <table className="w-full text-left text-sm">
                 <thead className="bg-surface-2 text-muted border-b border-line uppercase text-xs font-semibold tracking-wider">
                   <tr>

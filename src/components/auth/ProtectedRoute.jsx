@@ -11,7 +11,7 @@ export default function ProtectedRoute({ children, allowedRoles = [], requireCom
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-surface-2 gap-4">
+      <div className="min-h-dvh flex flex-col items-center justify-center bg-surface-2 gap-4">
         <Spinner size="lg" />
         <p className="text-sm font-medium text-muted">Verifying institutional credentials...</p>
       </div>
@@ -30,7 +30,7 @@ export default function ProtectedRoute({ children, allowedRoles = [], requireCom
   // Deactivated user check (Phase 6: immediate access loss)
   if (profile && profile.is_active === false) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-surface-2 px-4 text-center">
+      <div className="min-h-dvh flex flex-col items-center justify-center bg-surface-2 px-4 text-center">
         <div className="w-16 h-16 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center mb-4 border border-red-200">
           <ShieldAlert className="w-8 h-8" />
         </div>

@@ -317,7 +317,13 @@ export default function StudentScanPage() {
         )}
 
         {/* Viewfinder Card */}
-        <div className="relative rounded-3xl overflow-hidden bg-black aspect-square border-2 border-line shadow-lg flex items-center justify-center">
+        <div
+          className={`relative rounded-3xl overflow-hidden bg-black border-2 border-line shadow-lg flex items-center justify-center ${
+            scannerState === 'scanning' || scannerState === 'verifying'
+              ? 'aspect-square'
+              : 'min-h-[320px]'
+          }`}
+        >
           {/* HTML5 QR Code Container */}
           <div
             id={containerId}
@@ -382,7 +388,7 @@ export default function StudentScanPage() {
 
           {/* Error States */}
           {scannerState === 'error' && (
-            <div className="absolute inset-0 bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center text-white space-y-4 overflow-y-auto">
+            <div className="w-full min-h-[320px] bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center text-white space-y-4">
               <div className="w-14 h-14 rounded-full bg-danger/20 text-danger flex items-center justify-center">
                 {errorType === 'already' ? (
                   <CheckCircle2 className="w-8 h-8 text-amber-400" />
@@ -426,7 +432,7 @@ export default function StudentScanPage() {
                 </p>
               </div>
 
-              <div className="flex gap-2 w-full pt-1">
+              <div className="flex flex-wrap gap-2 w-full pt-1">
                 <AppButton
                   variant="secondary"
                   onClick={handleRetry}

@@ -94,16 +94,16 @@ export default function StudentLoginPage() {
               <span>{isLoading ? 'Connecting to Google...' : 'Continue with Student Google ID'}</span>
             </Button>
 
-            <div className="pt-4 border-t border-line flex flex-col gap-2 text-xs text-muted text-center">
-              <div>
-                Are you a faculty event organizer?{' '}
-                <Link to="/login/coordinator" className="text-primary font-semibold hover:underline">
+            <div className="pt-4 border-t border-line flex flex-col gap-1 text-xs text-muted text-center">
+              <div className="flex flex-wrap items-center justify-center gap-1">
+                <span>Are you a faculty event organizer?</span>
+                <Link to="/login/coordinator" className="inline-flex items-center min-h-[44px] px-1 text-primary font-semibold hover:underline">
                   Coordinator Portal &rarr;
                 </Link>
               </div>
-              <div>
-                System Administrator?{' '}
-                <Link to="/login/admin" className="text-primary font-semibold hover:underline">
+              <div className="flex flex-wrap items-center justify-center gap-1">
+                <span>System Administrator?</span>
+                <Link to="/login/admin" className="inline-flex items-center min-h-[44px] px-1 text-primary font-semibold hover:underline">
                   Admin Portal &rarr;
                 </Link>
               </div>
@@ -114,7 +114,7 @@ export default function StudentLoginPage() {
         <div className="text-center">
           <Link
             to="/login"
-            className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink font-medium transition-colors"
+            className="inline-flex items-center min-h-[44px] px-3 gap-1.5 text-xs text-muted hover:text-ink font-medium transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Return to Portal Directory</span>

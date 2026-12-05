@@ -31,7 +31,7 @@ export default function TermsPage() {
   const { termsVersion, supportEmail, collegeAddress } = useAppSettings();
 
   return (
-    <PageEnter className="py-10 sm:py-16 bg-bg min-h-[calc(100vh-64px)]">
+    <PageEnter className="py-10 sm:py-16 bg-bg min-h-[calc(100dvh-64px)]">
       <PageContainer className="max-w-4xl space-y-10">
         {/* Header */}
         <PageHeader
@@ -156,10 +156,10 @@ export default function TermsPage() {
 
         {/* Footer Navigation */}
         <div className="pt-6 border-t border-line flex flex-wrap items-center justify-between gap-4 text-xs">
-          <Link to="/privacy" className="text-primary hover:underline font-semibold">
+          <Link to="/privacy" className="inline-flex items-center min-h-[44px] py-2 text-primary hover:underline font-semibold">
             Review Privacy Policy &rarr;
           </Link>
-          <Link to="/contact" className="text-muted hover:text-ink transition-colors">
+          <Link to="/contact" className="inline-flex items-center min-h-[44px] py-2 text-muted hover:text-ink transition-colors">
             Contact College Administration
           </Link>
         </div>

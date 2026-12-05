@@ -166,18 +166,19 @@ export default function SettingsTab() {
           </CardHeader>
           <CardContent className="p-0 pt-4 space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-ink mb-1">
+              <label htmlFor="settings-points-cap" className="block text-xs font-semibold text-ink mb-1">
                 Points Ceiling (per Student per Session)
               </label>
               <div className="flex items-center gap-2">
                 <input
+                  id="settings-points-cap"
                   type="number"
                   min="10"
                   max="500"
                   step="5"
                   value={pointsCap}
                   onChange={(e) => setPointsCap(Number(e.target.value))}
-                  className="w-32 px-3 py-2 text-sm font-bold font-mono border border-line rounded-lg focus:outline-hidden focus:border-primary"
+                  className="w-32 min-h-[44px] px-3 py-2 text-sm font-bold font-mono border border-line rounded-lg focus:outline-hidden focus:border-primary bg-surface text-ink"
                   required
                 />
                 <span className="text-xs text-muted">points</span>
@@ -239,16 +240,17 @@ export default function SettingsTab() {
           </CardHeader>
           <CardContent className="p-0 pt-4 space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-ink mb-1">
+              <label htmlFor="settings-email-domain" className="block text-xs font-semibold text-ink mb-1">
                 Authorized Domain Suffix
               </label>
               <div className="flex items-center gap-2 max-w-sm">
                 <input
+                  id="settings-email-domain"
                   type="text"
                   value={allowedEmailDomain}
                   onChange={(e) => setAllowedEmailDomain(e.target.value.trim())}
                   placeholder="@francisxavier.ac.in"
-                  className="flex-1 px-3 py-2 text-sm font-mono border border-line rounded-lg focus:outline-hidden focus:border-primary bg-surface"
+                  className="flex-1 min-w-0 min-h-[44px] px-3 py-2 text-sm font-mono border border-line rounded-lg focus:outline-hidden focus:border-primary bg-surface text-ink placeholder:text-muted"
                   required
                 />
               </div>
@@ -298,13 +300,14 @@ export default function SettingsTab() {
           </div>
 
           {/* Add Department Input */}
-          <div className="flex items-center gap-2 max-w-sm pt-2">
+          <div className="flex flex-wrap items-center gap-2 max-w-sm pt-2">
             <input
               type="text"
+              aria-label="Add department code"
               placeholder="e.g. CYBER or ROBOTICS"
               value={newDeptInput}
               onChange={(e) => setNewDeptInput(e.target.value)}
-              className="flex-1 px-3 py-1.5 text-xs font-mono uppercase border border-line rounded-lg focus:outline-hidden focus:border-primary"
+              className="flex-1 min-w-[160px] min-h-[44px] px-3 py-2 text-xs font-mono uppercase border border-line rounded-lg focus:outline-hidden focus:border-primary bg-surface text-ink placeholder:text-muted"
             />
             <Button
               type="button"

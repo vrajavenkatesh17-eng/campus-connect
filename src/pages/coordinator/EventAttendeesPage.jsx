@@ -178,7 +178,7 @@ export default function EventAttendeesPage() {
       title={`Attendees: ${event?.title}`}
       subtitle="Manage confirmed registrations and real-time waiting list queue"
       actions={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           <Button
             variant="secondary"
             size="sm"
@@ -188,7 +188,7 @@ export default function EventAttendeesPage() {
           >
             Refresh List
           </Button>
-          <Link to={`/events/${id}`}>
+          <Link to={`/events/${id}`} className="inline-flex min-h-[44px]">
             <Button variant="ghost" size="sm" icon={ArrowLeft}>
               Event View
             </Button>

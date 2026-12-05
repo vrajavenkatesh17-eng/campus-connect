@@ -84,7 +84,7 @@ export default function SpeakerProfilePage() {
     >
       <div className="space-y-8">
         {/* Profile Header Card */}
-        <div className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row items-center sm:items-start gap-6">
+        <div className="bg-surface rounded-2xl border border-line p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row items-center sm:items-start gap-6">
           {speaker.photo_url ? (
             <img
               src={speaker.photo_url}
@@ -92,14 +92,14 @@ export default function SpeakerProfilePage() {
               className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover border-2 border-primary/20 shadow-xs shrink-0"
             />
           ) : (
-            <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-primary/10 text-primary border-2 border-primary/30 flex items-center justify-center font-bold text-4xl uppercase shrink-0">
+            <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-primary-soft text-primary border-2 border-primary/30 flex items-center justify-center font-bold text-4xl uppercase shrink-0">
               {speaker.name[0]}
             </div>
           )}
 
           <div className="flex-1 text-center sm:text-left space-y-3">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-primary/10 text-primary font-semibold text-xs mb-2">
+              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-primary-soft text-primary font-semibold text-xs mb-2">
                 <Sparkles className="w-3.5 h-3.5" /> Keynote Speaker
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
@@ -137,7 +137,7 @@ export default function SpeakerProfilePage() {
                   href={speaker.linkedin_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-info text-white text-xs font-semibold hover:opacity-90 transition-opacity"
+                  className="inline-flex items-center min-h-[44px] gap-2 px-4 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:opacity-90 transition-opacity"
                 >
                   <Linkedin className="w-3.5 h-3.5" />
                   LinkedIn Profile
@@ -170,7 +170,7 @@ export default function SpeakerProfilePage() {
               {speaker.events.map((ev) => (
                 <Card
                   key={ev.id}
-                  className="p-5 flex flex-col justify-between hover:border-primary/40 transition-colors bg-white shadow-xs"
+                  className="p-5 flex flex-col justify-between hover:border-primary/40 transition-colors bg-surface shadow-xs"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
@@ -232,7 +232,7 @@ export default function SpeakerProfilePage() {
                   </div>
 
                   <div className="pt-4 mt-2 border-t border-line">
-                    <Link to={`/events/${ev.id}`}>
+                    <Link to={`/events/${ev.id}`} className="block w-full">
                       <Button variant="outline" size="sm" className="w-full">
                         View Event Details
                       </Button>

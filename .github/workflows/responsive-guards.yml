@@ -1,0 +1,46 @@
+name: Responsive Layout & Contrast Guards
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  layout-and-contrast-guards:
+    name: Contrast Tokens, UI Lint & Multi-Browser Layout Guards
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run UI consistency & contrast unit tests
+        run: |
+          npm run check:ui
+          npm run check:contrast
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Run Playwright responsive layout & axe guards
+        run: npm run check:layout
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-layout-report
+          path: playwright-layout-report/
+          retention-days: 7

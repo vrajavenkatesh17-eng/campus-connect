@@ -17,9 +17,9 @@ const DEADZONE = 4;
 const SLOP = 10;
 const RUBBER = 0.55;
 const SIZES = {
-  sm: { height: 28, font: 12, pad: 10, min: 36 },
-  md: { height: 36, font: 13, pad: 14, min: 44 },
-  lg: { height: 44, font: 14, pad: 18, min: 48 }
+  sm: { height: 50, font: '0.75rem', pad: 12, min: 44 },
+  md: { height: 50, font: '0.8125rem', pad: 14, min: 44 },
+  lg: { height: 54, font: '0.875rem', pad: 18, min: 48 }
 };
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -319,7 +319,7 @@ export default function RubberSegment({
         '--rs-inset': `${inset}px`,
         '--rs-thumb-radius': `${thumbRadius}px`,
         '--rs-h': `${preset.height}px`,
-        '--rs-font': `${preset.font}px`,
+        '--rs-font': typeof preset.font === 'number' ? `${preset.font}px` : preset.font,
         '--rs-pad': `${preset.pad}px`,
         '--rs-min': `${preset.min}px`
       }}

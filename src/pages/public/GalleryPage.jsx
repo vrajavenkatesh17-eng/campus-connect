@@ -223,18 +223,18 @@ export default function GalleryPage() {
     <PageEnter className="min-h-dvh bg-bg py-10 sm:py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-line">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-line">
           <PageHeader
             title="Campus Moments Gallery"
             subtitle="Verified event photography and highlights approved across Francis Xavier Engineering College."
             badge="FXEC Institutional Archive"
             variant="public"
-            className="mb-0 flex-1"
+            className="mb-0 flex-1 min-w-0"
           />
 
           {/* Academic Year, Month, and Event Filters */}
-          <div className="flex flex-wrap items-center gap-3 shrink-0 pb-6 md:pb-0">
-            <div className="w-44">
+          <div className="w-full lg:w-auto flex flex-wrap items-center gap-3 pb-2 lg:pb-0 min-w-0">
+            <div className="w-full sm:w-44 min-w-0">
               <AppSelect
                 value={selectedPeriod}
                 onChange={(e, val) => {
@@ -245,7 +245,7 @@ export default function GalleryPage() {
                 aria-label="Filter by academic year"
               />
             </div>
-            <div className="w-36">
+            <div className="w-full sm:w-36 min-w-0">
               <AppSelect
                 value={selectedMonth}
                 onChange={(e, val) => {
@@ -256,7 +256,7 @@ export default function GalleryPage() {
                 aria-label="Filter by month"
               />
             </div>
-            <div className="w-48">
+            <div className="w-full sm:w-48 min-w-0">
               <AppSelect
                 value={selectedEventId}
                 onChange={(e, val) => {

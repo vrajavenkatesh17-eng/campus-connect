@@ -154,7 +154,7 @@ export default function EventsExplorerPage() {
   };
 
   return (
-    <PageEnter className="py-8 sm:py-12 bg-bg min-h-[calc(100vh-64px)]">
+    <PageEnter className="py-8 sm:py-12 bg-bg min-h-[calc(100dvh-64px)]">
       <PageContainer className="space-y-8">
         {/* Header Banner */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-2 border-b border-line">
@@ -203,7 +203,7 @@ export default function EventsExplorerPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by lecture title or topic..."
-              className="w-full pl-10 pr-10 py-2.5 rounded-[12px] bg-surface border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+              className="w-full min-h-[44px] pl-10 pr-12 py-2.5 rounded-[12px] bg-surface border border-line text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
               aria-label="Search events"
             />
             {searchQuery && (
@@ -211,7 +211,7 @@ export default function EventsExplorerPage() {
                 variant="ghost"
                 size="sm"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-ink rounded-full h-7 w-7 min-w-0"
+                className="absolute right-0.5 top-1/2 -translate-y-1/2 !p-0 text-muted hover:text-ink rounded-full !min-h-[44px] !min-w-[44px]"
                 aria-label="Clear search"
               >
                 <X className="w-3.5 h-3.5" />
@@ -314,13 +314,13 @@ export default function EventsExplorerPage() {
                     </div>
 
                     {/* Metadata Strip */}
-                    <div className="flex items-center gap-3 text-xs text-muted font-medium pt-1">
-                      <div className="inline-flex items-center gap-1.5 truncate">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted font-medium pt-1 min-w-0">
+                      <div className="inline-flex items-center gap-1.5 min-w-0">
                         <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
                         <span>{formatEventDate(evt.start_time || evt.event_date)}</span>
                       </div>
-                      <span className="text-line">•</span>
-                      <div className="inline-flex items-center gap-1.5 truncate">
+                      <span className="text-line shrink-0" aria-hidden="true">•</span>
+                      <div className="inline-flex items-center gap-1.5 min-w-0 max-w-full">
                         <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
                         <span className="truncate">{evt.venue}</span>
                       </div>
@@ -359,7 +359,7 @@ export default function EventsExplorerPage() {
                     {isPast ? (
                       <Link
                         to={`/events/${evt.id}`}
-                        className="w-full flex items-center justify-between text-xs font-semibold text-primary hover:text-primary-hover transition-colors"
+                        className="w-full min-h-[44px] flex items-center justify-between text-xs font-semibold text-primary hover:text-primary-hover transition-colors"
                       >
                         <span>Review event archive</span>
                         <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />

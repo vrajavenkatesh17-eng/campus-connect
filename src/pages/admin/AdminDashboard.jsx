@@ -1181,8 +1181,8 @@ export default function AdminDashboard() {
                     <div className="flex justify-end">
                       <Button
                         variant="ghost"
-                        size="xs"
-                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                        size="sm"
+                        className="text-danger hover:bg-danger-soft"
                         onClick={() => handleDeleteVenue(venue)}
                       >
                         Delete Venue

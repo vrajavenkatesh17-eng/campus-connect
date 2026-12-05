@@ -44,7 +44,7 @@ export default function ContactPage() {
   const { collegeAddress, collegePhone, supportEmail } = useAppSettings();
 
   return (
-    <PageEnter className="py-10 sm:py-16 bg-bg min-h-[calc(100vh-64px)]">
+    <PageEnter className="py-10 sm:py-16 bg-bg min-h-[calc(100dvh-64px)]">
       <PageContainer className="max-w-4xl space-y-10">
         {/* Header */}
         <PageHeader
@@ -69,7 +69,7 @@ export default function ContactPage() {
             </p>
             <a
               href={`mailto:${supportEmail}`}
-              className="text-xs font-semibold text-primary hover:underline break-all block"
+              className="text-xs font-semibold text-primary hover:underline break-all inline-flex items-center min-h-[44px] py-1"
             >
               {supportEmail}
             </a>
@@ -88,7 +88,7 @@ export default function ContactPage() {
             </p>
             <a
               href={`tel:${collegePhone}`}
-              className="text-xs font-semibold text-primary hover:underline block font-mono"
+              className="text-xs font-semibold text-primary hover:underline inline-flex items-center min-h-[44px] py-1 font-mono"
             >
               {collegePhone}
             </a>
@@ -109,7 +109,7 @@ export default function ContactPage() {
               href="https://maps.google.com/?q=Francis+Xavier+Engineering+College+Tirunelveli"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 pt-1"
+              className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 min-h-[44px] py-1"
             >
               <span>View on Google Maps</span>
               <ExternalLink className="w-3 h-3" />
@@ -144,7 +144,7 @@ export default function ContactPage() {
                 </h4>
                 <a
                   href={`mailto:${dept.email}`}
-                  className="text-xs text-muted hover:text-primary transition-colors flex items-center gap-1.5 pt-1"
+                  className="text-xs text-muted hover:text-primary transition-colors flex items-center gap-1.5 min-h-[44px] py-1"
                 >
                   <Mail className="w-3.5 h-3.5 text-primary shrink-0" />
                   <span className="truncate">{dept.email}</span>
@@ -178,13 +178,13 @@ export default function ContactPage() {
 
         {/* Footer Navigation */}
         <div className="pt-6 border-t border-line flex flex-wrap items-center justify-between gap-4 text-xs">
-          <Link to="/privacy" className="text-primary hover:underline font-semibold">
+          <Link to="/privacy" className="inline-flex items-center min-h-[44px] py-2 text-primary hover:underline font-semibold">
             Privacy Policy
           </Link>
-          <Link to="/terms" className="text-primary hover:underline font-semibold">
+          <Link to="/terms" className="inline-flex items-center min-h-[44px] py-2 text-primary hover:underline font-semibold">
             Terms of Service
           </Link>
-          <Link to="/verify" className="text-muted hover:text-ink transition-colors">
+          <Link to="/verify" className="inline-flex items-center min-h-[44px] py-2 text-muted hover:text-ink transition-colors">
             Verify Digital Certificate Registry
           </Link>
         </div>

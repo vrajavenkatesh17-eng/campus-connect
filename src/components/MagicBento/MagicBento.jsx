@@ -1030,7 +1030,7 @@ const MagicBento = ({
           '--mb-border-size': `${Math.round(Math.max(40, spotlightRadius) * 0.75)}px`
         }),
         gridTemplateColumns: `repeat(${span}, minmax(0, 1fr))`,
-        gridAutoRows: span === 1 ? `minmax(${rowHeight}px, auto)` : `${rowHeight}px`,
+        gridAutoRows: `minmax(${(rowHeight / 16).toFixed(3)}rem, auto)`,
         gap: `${Math.max(0, gap)}px`,
         ...style
       }}
@@ -1077,7 +1077,7 @@ const MagicBento = ({
                     </div>
                   )}
                   {visual && (
-                    <div className="magic-bento__visual" aria-hidden="true">
+                    <div className="magic-bento__visual">
                       {visual}
                     </div>
                   )}

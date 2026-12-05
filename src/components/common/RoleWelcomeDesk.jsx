@@ -247,7 +247,7 @@ export default function RoleWelcomeDesk() {
                   className={`p-3.5 rounded-[14px] bg-surface border transition-all shadow-xs flex flex-col justify-between h-24 select-none ${
                     liveEvent
                       ? 'border-primary/40 hover:bg-primary-soft/30 cursor-pointer text-primary'
-                      : 'border-line opacity-70 cursor-not-allowed text-muted'
+                      : 'border-line bg-surface-2 cursor-not-allowed text-muted'
                   }`}
                   title={liveEvent ? `Live: ${liveEvent.title}` : 'No event is live right now'}
                 >

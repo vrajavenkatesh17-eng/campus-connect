@@ -18,9 +18,13 @@
   --ss-fade: 320ms;
 
   position: relative;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   margin: 0;
-  padding: 0;
+  padding: 8px 0;
   border: 0;
   background: none;
   cursor: pointer;

@@ -33,25 +33,25 @@ export default function AppFooter() {
 
           {/* S-L.7 Required Links: Events, Gallery, Verify, Privacy, Terms, Contact */}
           <nav
-            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-muted"
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-muted"
             aria-label="Footer Navigation"
           >
-            <Link to="/events" className="hover:text-primary transition-colors">
+            <Link to="/events" className="inline-flex items-center min-h-[44px] px-2 hover:text-primary transition-colors">
               Events
             </Link>
-            <Link to="/gallery" className="hover:text-primary transition-colors">
+            <Link to="/gallery" className="inline-flex items-center min-h-[44px] px-2 hover:text-primary transition-colors">
               Gallery
             </Link>
-            <Link to="/verify" className="hover:text-primary transition-colors">
+            <Link to="/verify" className="inline-flex items-center min-h-[44px] px-2 hover:text-primary transition-colors">
               Verify
             </Link>
-            <Link to="/privacy" className="hover:text-primary transition-colors">
+            <Link to="/privacy" className="inline-flex items-center min-h-[44px] px-2 hover:text-primary transition-colors">
               Privacy
             </Link>
-            <Link to="/terms" className="hover:text-primary transition-colors">
+            <Link to="/terms" className="inline-flex items-center min-h-[44px] px-2 hover:text-primary transition-colors">
               Terms
             </Link>
-            <Link to="/contact" className="hover:text-primary transition-colors">
+            <Link to="/contact" className="inline-flex items-center min-h-[44px] px-2 hover:text-primary transition-colors">
               Contact
             </Link>
           </nav>

@@ -107,7 +107,7 @@ export default function HowItWorksSection({ className = '' }) {
                       <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-2 border border-line text-xs font-semibold text-ink">
                         <span>{item.badge}</span>
                       </div>
-                      <span className="font-serif text-3xl sm:text-4xl font-bold text-muted/30 select-none">
+                      <span className="font-serif text-3xl sm:text-4xl font-bold text-muted select-none">
                         {item.step}
                       </span>
                     </div>

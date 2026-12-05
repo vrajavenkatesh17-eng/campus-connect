@@ -31,3 +31,4 @@ dist-ssr
 .vercel
 test-results/
 playwright-report/
+playwright-layout-report/

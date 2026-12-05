@@ -21,6 +21,7 @@ import Spinner from '../common/Spinner';
 import EmptyState from '../common/EmptyState';
 import AppSegmented from '../app/AppSegmented';
 import AppSelect from '../app/AppSelect';
+import AppButton from '../app/AppButton';
 import AdminGalleryUploadPanel from './AdminGalleryUploadPanel';
 import { adminService } from '../../services/adminService';
 import { usePublicGalleryPeriods } from '../../hooks/usePublicGallery';
@@ -239,28 +240,31 @@ export default function AdminGalleryTab({
       />
 
       {/* Navigation Subtabs & Filters Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-line pt-2">
-        <AppSegmented
-          options={[
-            { value: 'approved', label: 'Approved Moments' },
-            {
-              value: 'pending',
-              label: pendingCount > 0 ? `Pending (${pendingCount})` : 'Pending Approval',
-            },
-            {
-              value: 'removal',
-              label: removalCount > 0 ? `Removal Requests (${removalCount})` : 'Removal Requests',
-            },
-            { value: 'all', label: 'All Photos' },
-          ]}
-          value={subTab}
-          onChange={setSubTab}
-          size="md"
-        />
+      <div className="flex flex-col gap-3 pb-3 border-b border-line pt-2">
+        <div className="w-full min-w-0">
+          <AppSegmented
+            options={[
+              { value: 'approved', label: 'Approved Moments' },
+              {
+                value: 'pending',
+                label: pendingCount > 0 ? `Pending (${pendingCount})` : 'Pending Approval',
+              },
+              {
+                value: 'removal',
+                label: removalCount > 0 ? `Removal Requests (${removalCount})` : 'Removal Requests',
+              },
+              { value: 'all', label: 'All Photos' },
+            ]}
+            value={subTab}
+            onChange={setSubTab}
+            size="md"
+            aria-label="Gallery moderation tabs"
+          />
+        </div>
 
         {subTab !== 'removal' && (
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="w-48">
+          <div className="flex flex-wrap items-center gap-3 w-full">
+            <div className="w-full sm:w-52 min-w-0">
               <AppSelect
                 value={selectedPeriod}
                 onChange={(e, val) => setSelectedPeriod(val !== undefined ? val : (e?.target?.value ?? e))}
@@ -268,7 +272,7 @@ export default function AdminGalleryTab({
                 aria-label="Filter by academic year"
               />
             </div>
-            <div className="w-48">
+            <div className="w-full sm:w-56 min-w-0">
               <AppSelect
                 value={selectedEventId}
                 onChange={(e, val) => setSelectedEventId(val !== undefined ? val : (e?.target?.value ?? e))}
@@ -281,6 +285,7 @@ export default function AdminGalleryTab({
               size="sm"
               icon={RefreshCw}
               onClick={loadData}
+              className="w-full sm:w-auto min-h-[44px]"
               aria-label="Refresh media list"
             >
               Refresh
@@ -411,26 +416,17 @@ export default function AdminGalleryTab({
                   </div>
 
                   {/* Star to Feature Button */}
-                  <div
-                    role="button"
-                    tabIndex={0}
+                  <AppButton
+                    variant={photo.featured ? 'primary' : 'secondary'}
+                    size="sm"
+                    spark={false}
                     onClick={() => handleToggleFeatured(photo)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        handleToggleFeatured(photo);
-                      }
-                    }}
-                    className={`absolute top-2 right-2 p-1.5 rounded-full backdrop-blur-sm cursor-pointer transition-all shadow-xs ${
-                      photo.featured
-                        ? 'bg-amber-400 text-slate-900 border border-amber-300'
-                        : 'bg-surface/85 text-muted hover:text-ink border border-line'
-                    }`}
+                    className="!min-h-[44px] !min-w-[44px] !p-0 !rounded-full absolute top-2 right-2 shadow-xs"
                     aria-label={photo.featured ? 'Unstar featured moment' : 'Star as featured moment'}
                     title={photo.featured ? 'Featured in moments carousel' : 'Star to feature'}
                   >
-                    <Star className="w-3.5 h-3.5" fill={photo.featured ? 'currentColor' : 'none'} />
-                  </div>
+                    <Star className="w-4 h-4" fill={photo.featured ? 'currentColor' : 'none'} />
+                  </AppButton>
                 </div>
 
                 <div className="p-4 space-y-2">

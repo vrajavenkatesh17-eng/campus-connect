@@ -47,7 +47,7 @@ export default class GlobalErrorBoundary extends React.Component {
       );
 
       return (
-        <div className="min-h-screen bg-bg flex items-center justify-center p-4 sm:p-6">
+        <div className="min-h-dvh bg-bg flex items-center justify-center p-4 sm:p-6">
           <Card className="max-w-lg w-full border border-line bg-surface rounded-[24px] shadow-sm">
             <CardContent className="p-8 text-center space-y-6">
               <div className="w-16 h-16 rounded-[20px] bg-danger-soft text-danger flex items-center justify-center mx-auto border border-danger/20 shadow-xs">

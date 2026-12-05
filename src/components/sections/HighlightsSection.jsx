@@ -156,11 +156,12 @@ export default function HighlightsSection({ className = '' }) {
                           </p>
                         )}
                         <div className="pt-2">
-                          <Link to="/gallery">
-                            <span className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1">
-                              <span>Open in Gallery Lightbox</span>
-                              <ArrowRight className="w-3.5 h-3.5" />
-                            </span>
+                          <Link
+                            to="/gallery"
+                            className="inline-flex items-center gap-1 min-h-[44px] py-2 text-xs font-semibold text-primary hover:underline"
+                          >
+                            <span>Open in Gallery Lightbox</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
                           </Link>
                         </div>
                       </div>

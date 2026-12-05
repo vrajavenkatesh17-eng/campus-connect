@@ -35,7 +35,7 @@ export default function AppSeatGauge({
         height={height}
         radius={radius}
         glassColor={isDark ? '#0E1730' : '#EEF2FB'}     // surface-2
-        liquidColor={isDark ? '#5B93E6' : '#14529E'}    // primary navy
+        liquidColor={isDark ? '#1D4ED8' : '#14529E'}    // deep navy for >=4.5:1 on-liquid contrast
         unit="%"
         ariaLabel={label}
         {...props}

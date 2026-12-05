@@ -45,6 +45,8 @@
   position: absolute;
   top: 0;
   left: 0;
+  max-width: none;
+  max-height: none;
   pointer-events: none;
 }
 
@@ -84,7 +86,10 @@
 .gooey-nav__link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
   padding: var(--gn-y) var(--gn-x);
   border: none;
   border-radius: 999px;

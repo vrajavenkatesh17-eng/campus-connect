@@ -358,7 +358,7 @@ export default function AdminAnalyticsBento({ coordinatorRequestsCount = 0 }) {
               <h4 className="text-xs font-bold uppercase tracking-wider text-muted">
                 Department Participation Breakdown
               </h4>
-              <div className="overflow-x-auto rounded-[12px] border border-line">
+              <div data-scroll-container="true" className="overflow-x-auto scroll-shadow-x rounded-[12px] border border-line">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-surface-2 text-muted border-b border-line uppercase font-semibold tracking-wider">
                     <tr>
@@ -388,7 +388,7 @@ export default function AdminAnalyticsBento({ coordinatorRequestsCount = 0 }) {
                 <h4 className="text-xs font-bold uppercase tracking-wider text-muted">
                   Event Registration Turnout Audit
                 </h4>
-                <div className="overflow-x-auto rounded-[12px] border border-line">
+                <div data-scroll-container="true" className="overflow-x-auto scroll-shadow-x rounded-[12px] border border-line">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-surface-2 text-muted border-b border-line uppercase font-semibold tracking-wider">
                       <tr>

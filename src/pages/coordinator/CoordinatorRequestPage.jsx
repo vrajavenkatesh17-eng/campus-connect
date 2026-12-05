@@ -92,7 +92,7 @@ export default function CoordinatorRequestPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-12 space-y-6">
+    <div className="w-full min-w-0 max-w-2xl mx-auto px-4 py-12 space-y-6">
       <div className="text-center space-y-2">
         <div className="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center mx-auto shadow-md">
           <UserCheck className="w-7 h-7" />

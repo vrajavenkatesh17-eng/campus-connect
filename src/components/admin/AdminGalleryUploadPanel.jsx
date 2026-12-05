@@ -5,6 +5,7 @@ import Card from '../common/Card';
 import Button from '../common/Button';
 import Input from '../common/Input';
 import AppSelect from '../app/AppSelect';
+import AppCheck from '../app/AppCheck';
 import { optimizeImageToWebP } from '../../utils/imageOptimizer';
 import { computeFileSHA256 } from '../../utils/hashUtils';
 import { adminService } from '../../services/adminService';
@@ -175,16 +176,13 @@ export default function AdminGalleryUploadPanel({ events = [], currentUserId, on
       </div>
 
       <div className="flex items-center gap-3">
-        <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-ink select-none">
-          <input
-            type="checkbox"
-            checked={isFeatured}
-            onChange={(e) => setIsFeatured(e.target.checked)}
-            className="w-4 h-4 rounded text-primary focus:ring-primary/20 border-line"
-          />
-          <Star className={`w-3.5 h-3.5 ${isFeatured ? 'text-amber-500 fill-amber-500' : 'text-muted'}`} />
-          <span>Star as Featured Moment (Shown first in carousel)</span>
-        </label>
+        <AppCheck
+          checked={isFeatured}
+          onChange={(checked) => setIsFeatured(checked)}
+          label="Star as Featured Moment (Shown first in carousel)"
+          strike="none"
+          doneOpacity={1}
+        />
       </div>
 
       {/* Dropzone */}

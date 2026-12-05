@@ -387,7 +387,7 @@ export default function FlexCarousel({
             {activeItem.subtitle && <p className="flex-carousel__subtitle">{activeItem.subtitle}</p>}
           </div>
           {items.length > 1 && (
-            <div className="flex-carousel__dots" role="tablist" aria-label="Carousel slides">
+            <div className="flex-carousel__dots" role="group" aria-label="Carousel slides">
               {items.slice(0, 12).map((item, i) => (
                 <button
                   key={item.id || i}

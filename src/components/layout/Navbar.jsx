@@ -359,8 +359,8 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-surface/80 backdrop-blur-md border-b border-line transition-colors duration-200">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-4">
+      <div className="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 gap-2 sm:gap-4 min-w-0">
           {/* Left: 36px logo mark + "Campus Connect" (Fraunces 18) + College Name (hidden under 1280px) */}
           <Link
             to={
@@ -372,9 +372,9 @@ export default function Navbar() {
                   : '/student'
                 : '/'
             }
-            className="flex items-center gap-3 group shrink-0 select-none"
+            className="flex items-center gap-2 sm:gap-3 min-h-[44px] min-w-0 flex-1 md:flex-none group select-none"
           >
-            <div className="w-10 h-10 rounded-full bg-white dark:bg-surface-2 p-0.5 border border-line shadow-xs transition-transform duration-200 group-hover:scale-105 shrink-0 overflow-hidden flex items-center justify-center">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white dark:bg-surface-2 p-0.5 border border-line shadow-xs transition-transform duration-200 group-hover:scale-105 shrink-0 overflow-hidden flex items-center justify-center">
               <img
                 src="/brand/fxec-logo.png"
                 alt="Francis Xavier Engineering College Logo"
@@ -383,18 +383,18 @@ export default function Navbar() {
                 height="40"
               />
             </div>
-            <div className="flex flex-col">
-              <span className="font-serif font-bold text-lg leading-tight text-ink group-hover:text-primary transition-colors">
+            <div className="flex flex-col min-w-0">
+              <span className="font-serif font-bold text-base sm:text-lg leading-tight text-ink group-hover:text-primary transition-colors truncate">
                 Campus Connect
               </span>
-              <span className="text-xs font-medium uppercase tracking-wider text-muted leading-none hidden xl:inline">
+              <span className="text-xs font-medium uppercase tracking-wider text-muted leading-none hidden xl:inline truncate">
                 Francis Xavier Engineering College
               </span>
             </div>
           </Link>
 
-          {/* Center: Centered GooeyNav (Desktop only >= 768px, framed) */}
-          <div className="hidden md:flex flex-1 items-center justify-center px-2">
+          {/* Center: Centered GooeyNav (Desktop only >= 1024px, framed) */}
+          <div className="hidden lg:flex flex-1 items-center justify-center px-2">
             {isAuthLoading ? (
               <div className="flex items-center justify-center h-10 px-6 rounded-full bg-surface-2/60 border border-line/40 animate-pulse">
                 <div className="h-3 w-48 bg-line/60 rounded-full" />
@@ -420,7 +420,7 @@ export default function Navbar() {
           </div>
 
           {/* Right Section: Theme Toggle, Notifications, User Chip / Login */}
-          <div className="hidden md:flex items-center gap-2.5 shrink-0">
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
             <ThemeToggle />
 
             {isAuthLoading ? (
@@ -502,7 +502,7 @@ export default function Navbar() {
                     onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                     aria-expanded={isUserMenuOpen}
                     aria-haspopup="menu"
-                    className="flex items-center gap-2.5 py-1.5 pl-2 pr-3 rounded-[12px] bg-surface-2/60 border border-line hover:bg-surface-2 hover:border-line focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer select-none h-10"
+                    className="flex items-center gap-2.5 py-1.5 pl-2 pr-3 rounded-[12px] bg-surface-2/60 border border-line hover:bg-surface-2 hover:border-line focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer select-none min-h-[44px]"
                   >
                     {/* Avatar circle with initial */}
                     <div className="w-7 h-7 rounded-full bg-primary-soft text-primary font-bold text-xs flex items-center justify-center border border-primary/20 shrink-0">
@@ -552,7 +552,7 @@ export default function Navbar() {
                         to="/profile"
                         role="menuitem"
                         onClick={() => setIsUserMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-[10px] text-xs font-semibold text-ink hover:bg-surface-2 hover:text-primary transition-colors select-none"
+                        className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs font-semibold text-ink hover:bg-surface-2 hover:text-primary transition-colors select-none"
                       >
                         <User className="w-4 h-4 text-muted" />
                         <span>Profile</span>
@@ -609,8 +609,8 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Mobile Top Bar Controls (< 768px) */}
-          <div className="flex items-center gap-1.5 md:hidden">
+          {/* Mobile/Tablet Top Bar Controls (< 1024px) */}
+          <div className="flex items-center gap-1 shrink-0 lg:hidden">
             <ThemeToggle />
             {user && (
               <Button
@@ -653,7 +653,7 @@ export default function Navbar() {
           role="dialog"
           aria-modal="true"
           aria-label="Mobile Navigation Menu"
-          className="md:hidden border-b border-line bg-surface px-4 pt-3 pb-6 space-y-3 shadow-lg animate-in slide-in-from-top-2"
+          className="lg:hidden border-b border-line bg-surface px-4 pt-3 pb-6 space-y-3 shadow-lg animate-in slide-in-from-top-2"
         >
           {/* Mobile Nav Links */}
           <div className="space-y-1">

@@ -35,10 +35,10 @@ const Textarea = forwardRef(function Textarea(
           className={`block w-full rounded-[12px] text-sm bg-surface border transition-colors py-2.5 px-3.5
             ${
               error
-                ? 'border-danger text-danger placeholder:text-danger/60 focus:outline-none focus:ring-2 focus:ring-danger/20 focus:border-danger'
+                ? 'border-danger text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-danger/20 focus:border-danger'
                 : 'border-line text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary'
             }
-            disabled:bg-surface-2 disabled:text-muted disabled:border-line/60 disabled:cursor-not-allowed
+            disabled:bg-surface-2 disabled:text-muted disabled:border-line disabled:cursor-not-allowed
             ${className}`}
           {...props}
         />

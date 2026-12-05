@@ -758,7 +758,11 @@ const GooeyNav = ({
       );
       if (!interactive) {
         return (
-          <li key={index} className="gooey-nav__item">
+          <li
+            key={index}
+            className="gooey-nav__item"
+            style={{ visibility: index === current ? 'visible' : 'hidden' }}
+          >
             <span className="gooey-nav__link">{content}</span>
           </li>
         );

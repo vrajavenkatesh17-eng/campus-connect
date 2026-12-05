@@ -265,8 +265,8 @@ export default function StudentPassportPage() {
               Official certificates with verified QR validation
             </p>
           </div>
-          <Link to="/student/certificates">
-            <Button size="xs" variant="outline">
+          <Link to="/student/certificates" className="inline-flex min-h-[46px] items-center shrink-0">
+            <Button size="sm" variant="outline" className="min-h-[46px]">
               Certificates
             </Button>
           </Link>
@@ -293,7 +293,7 @@ export default function StudentPassportPage() {
     >
       <div className="space-y-8">
         {/* Hidden QR Code Canvas container */}
-        <div style={{ position: 'absolute', left: '-9999px', top: '-9999px' }}>
+        <div aria-hidden="true" style={{ position: 'fixed', left: '-9999px', top: '-9999px' }}>
           {certificates.map((cert) => (
             <QRCodeCanvas
               key={cert.certificate_code}
@@ -301,6 +301,7 @@ export default function StudentPassportPage() {
               value={`${window.location.origin}/verify/${cert.certificate_code}`}
               size={200}
               level="M"
+              title={`Verification QR code for ${cert.certificate_code}`}
             />
           ))}
         </div>
@@ -331,7 +332,7 @@ export default function StudentPassportPage() {
               <FileText className="w-5 h-5 text-primary" />
               Verified Certificates ({certificates.length})
             </h3>
-            <Link to="/student/certificates" className="text-xs font-semibold text-primary hover:underline">
+            <Link to="/student/certificates" className="inline-flex items-center min-h-[44px] text-xs font-semibold text-primary hover:underline">
               View All Certificates →
             </Link>
           </div>
@@ -365,12 +366,12 @@ export default function StudentPassportPage() {
                     <Link
                       to={`/verify/${cert.certificate_code}`}
                       target="_blank"
-                      className="text-xs text-muted hover:text-primary flex items-center gap-1 transition-colors"
+                      className="text-xs text-muted hover:text-primary inline-flex items-center min-h-[44px] px-1 gap-1 transition-colors"
                     >
                       Verify <ExternalLink className="w-3 h-3" />
                     </Link>
                     <Button
-                      size="xs"
+                      size="sm"
                       variant="primary"
                       icon={Download}
                       onClick={() => handleDownloadCert(cert)}

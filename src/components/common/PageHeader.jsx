@@ -36,17 +36,17 @@ export default function PageHeader({
             title={title}
             subtitle={subtitle}
             variant={variant}
-            className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-ink"
-            subtitleClassName="text-sm text-muted mt-1 leading-relaxed"
+            className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight leading-[1.25] text-ink min-w-0"
+            subtitleClassName="text-sm text-muted mt-2 leading-relaxed"
           />
         ) : (
           subtitle && (
-            <p className="text-sm text-muted mt-1 leading-relaxed">{subtitle}</p>
+            <p className="text-sm text-muted mt-2 leading-relaxed">{subtitle}</p>
           )
         )}
       </div>
       {actions && (
-        <div className="flex items-center gap-2 flex-wrap min-w-0">
+        <div className="w-full sm:w-auto flex items-center gap-3 flex-wrap min-w-0">
           {actions}
         </div>
       )}

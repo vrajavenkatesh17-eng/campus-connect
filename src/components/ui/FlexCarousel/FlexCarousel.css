@@ -67,23 +67,34 @@
 .flex-carousel__dots {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 0;
   flex-shrink: 0;
 }
 
 .flex-carousel__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: currentColor;
-  opacity: 0.25;
-  transition: opacity 0.25s ease, width 0.25s ease;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
   border: 0;
   padding: 0;
   cursor: pointer;
 }
 
-.flex-carousel__dot[data-active='true'] {
+.flex-carousel__dot::before {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.35;
+  transition: opacity 0.25s ease, width 0.25s ease;
+}
+
+.flex-carousel__dot[data-active='true']::before {
   width: 18px;
   opacity: 0.9;
 }

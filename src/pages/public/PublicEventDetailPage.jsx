@@ -103,7 +103,7 @@ export default function PublicEventDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-[calc(100vh-64px)] flex flex-col items-center justify-center p-6 space-y-3 bg-bg">
+      <div className="min-h-[calc(100dvh-64px)] flex flex-col items-center justify-center p-6 space-y-3 bg-bg">
         <Spinner size="lg" />
         <p className="text-xs text-muted font-medium">Loading session details...</p>
       </div>
@@ -172,7 +172,7 @@ export default function PublicEventDetailPage() {
   };
 
   return (
-    <PageEnter className="py-8 sm:py-12 bg-bg min-h-[calc(100vh-64px)]">
+    <PageEnter className="py-8 sm:py-12 bg-bg min-h-[calc(100dvh-64px)]">
       {/* JSON-LD Structured Data */}
       <script
         type="application/ld+json"

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { pointsService } from '../../services/pointsService';
-import { eventService } from '../../services/eventService';
+import { profileService } from '../../services/profileService';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import Card, { CardHeader, CardTitle, CardContent } from '../../components/common/Card';
 import Button from '../../components/common/Button';
@@ -51,7 +51,7 @@ export default function StudentPointsPage() {
       try {
         const [sumData, deptsData] = await Promise.all([
           pointsService.getStudentPointsSummary(user?.id),
-          eventService.getDepartments().catch(() => []),
+          profileService.getDepartments().catch(() => []),
         ]);
         setSummary(sumData);
         setDepartments(deptsData || []);

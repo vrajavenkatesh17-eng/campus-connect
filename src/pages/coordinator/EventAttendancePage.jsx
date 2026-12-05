@@ -177,17 +177,17 @@ export default function EventAttendancePage() {
       render: (item) => (
         <div className="text-xs">
           {item.attendanceRecord?.method === 'qr_scan' && (
-            <span className="inline-flex items-center gap-1 font-mono text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+            <span className="inline-flex items-center gap-1 font-mono text-xs text-success bg-success-soft px-2 py-0.5 rounded">
               <QrCode className="w-3 h-3" /> QR Scan
             </span>
           )}
           {item.attendanceRecord?.method === 'manual_coordinator' && (
-            <span className="inline-flex items-center gap-1 font-mono text-xs text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
+            <span className="inline-flex items-center gap-1 font-mono text-xs text-primary bg-primary-soft px-2 py-0.5 rounded">
               <Shield className="w-3 h-3" /> Faculty Override
             </span>
           )}
           {item.attendanceRecord?.method === 'manual_admin' && (
-            <span className="inline-flex items-center gap-1 font-mono text-xs text-amber-700 bg-amber-50 px-2 py-0.5 rounded">
+            <span className="inline-flex items-center gap-1 font-mono text-xs text-warning bg-warning-soft px-2 py-0.5 rounded">
               <Shield className="w-3 h-3" /> Admin Override
             </span>
           )}
@@ -315,7 +315,7 @@ export default function EventAttendancePage() {
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <Link
             to={`/events/${event.id}`}
-            className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-primary px-2.5 py-1.5 rounded-lg border border-line bg-surface"
+            className="inline-flex items-center min-h-[44px] gap-1.5 text-xs text-muted hover:text-primary px-3 py-2 rounded-lg border border-line bg-surface"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Event Details</span>
@@ -380,7 +380,7 @@ export default function EventAttendancePage() {
             </div>
           </div>
           <div className="mt-2 flex items-center gap-1.5 text-xs text-muted">
-            <span className="font-semibold text-emerald-700">{attendanceRate}%</span> turnout rate
+            <span className="font-semibold text-success">{attendanceRate}%</span> turnout rate
           </div>
         </Card>
 
@@ -461,14 +461,15 @@ export default function EventAttendancePage() {
 
             <div className="flex flex-wrap items-center gap-2">
               {/* Search */}
-              <div className="relative w-48 sm:w-60">
+              <div className="relative w-full sm:w-60 min-w-0">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
                 <input
                   type="text"
+                  aria-label="Search student or registration number"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search student or reg no..."
-                  className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-line focus:outline-none focus:ring-1 focus:ring-primary"
+                  className="w-full min-h-[44px] pl-9 pr-3 py-2 text-xs rounded-lg border border-line bg-surface text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
 

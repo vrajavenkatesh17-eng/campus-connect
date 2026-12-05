@@ -55,10 +55,11 @@ export function ScrollVelocity({
   return (
     <div
       data-motion="scroll-velocity"
+      data-scroll-container="true"
+      aria-hidden="true"
       className={`w-full overflow-hidden border-y border-line bg-surface-2/60 py-3.5 select-none ${className}`}
-      aria-label={text}
     >
-      <div className="cc-scroll-velocity-track">
+      <div className="cc-scroll-velocity-track" aria-hidden="true">
         {items.map((idx) => (
           <span
             key={idx}

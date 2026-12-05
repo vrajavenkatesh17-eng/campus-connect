@@ -299,7 +299,7 @@ export default function HomePage() {
   };
 
   return (
-    <PageEnter className="relative w-full overflow-x-hidden transition-colors duration-200">
+    <PageEnter className="relative w-full transition-colors duration-200">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(educationalOrganizationJsonLd) }}
@@ -330,9 +330,9 @@ export default function HomePage() {
         </div>
 
         {/* Hero Content with Scrim Panel Backing per S-A2.1 */}
-        <div className="relative z-10 max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
+        <div className="relative z-10 w-full min-w-0 max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
           {/* Institution Header Tag */}
-          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-surface/90 backdrop-blur-md border border-line text-ink text-xs font-semibold tracking-wide uppercase shadow-xs mb-6 select-none">
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 max-w-full px-3.5 py-1.5 rounded-full bg-surface/90 backdrop-blur-md border border-line text-ink text-xs font-semibold tracking-wide uppercase shadow-xs mb-6 select-none">
             <img
               src="/brand/fxec-logo.png"
               alt="FXEC Emblem"
@@ -340,11 +340,11 @@ export default function HomePage() {
               width="16"
               height="16"
             />
-            <span>Francis Xavier Engineering College • Autonomous</span>
+            <span className="min-w-0">Francis Xavier Engineering College • Autonomous</span>
           </div>
 
           {/* Frosted/Scrim Backing Container for Hero Text per S-A2.1 */}
-          <div className="relative w-full rounded-[28px] bg-surface/75 dark:bg-surface/85 backdrop-blur-md border border-line/70 p-6 sm:p-10 lg:p-12 shadow-xs mb-8 flex flex-col items-center">
+          <div className="relative w-full min-w-0 rounded-[28px] bg-surface/75 dark:bg-surface/85 backdrop-blur-md border border-line/70 p-6 sm:p-10 lg:p-12 shadow-xs mb-8 flex flex-col items-center">
             {/* Ambient Scrim Gradient Layer behind H1 & Subtitle per S-A2.1 */}
             <div
               className="absolute inset-0 rounded-[28px] pointer-events-none -z-10 scrim-backdrop"
@@ -352,12 +352,12 @@ export default function HomePage() {
             />
 
             {/* H1 Heading with SplitText & GradientText */}
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold text-ink tracking-tight max-w-4xl leading-[1.15] mb-6">
+            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold text-ink tracking-tight max-w-4xl leading-[1.35] mb-6">
               <SplitText
                 text="Connecting Campus, Industry & "
                 delay={35}
                 className="font-serif inline"
-              />
+              />{' '}
               <GradientText
                 animationSpeed={6}
                 className="font-serif inline"
@@ -706,8 +706,8 @@ export default function HomePage() {
             </p>
           </div>
 
-          <form onSubmit={handleVerifySubmit} className="flex flex-col items-center gap-6">
-            <div className="flex flex-col items-center gap-2">
+          <form onSubmit={handleVerifySubmit} className="w-full flex flex-col items-center gap-6">
+            <div className="w-full max-w-full flex flex-col items-center gap-2">
               <AppCodeInput
                 length={12}
                 value={verifyCode}
@@ -715,7 +715,7 @@ export default function HomePage() {
                 aria-label="Certificate Verification Code"
                 className="justify-center"
               />
-              <span className="text-xs text-muted">
+              <span className="text-xs text-muted px-2">
                 Format: 12-character code printed on the official certificate (XXXX-XXXX-XXXX)
               </span>
             </div>
@@ -750,7 +750,7 @@ export default function HomePage() {
       {/* 9. CLOSING CALL-TO-ACTION */}
       <section className="py-16 sm:py-24 bg-bg">
         <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[24px] bg-navy-deep text-on-primary border border-line p-8 sm:p-14 text-center shadow-md">
+          <div className="relative overflow-hidden rounded-[24px] bg-primary text-on-primary border border-line p-8 sm:p-14 text-center shadow-md">
             <div className="relative z-10 max-w-2xl mx-auto space-y-6">
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface border border-line text-xs font-semibold uppercase tracking-wider text-ink select-none shadow-xs">
                 <img
@@ -771,7 +771,7 @@ export default function HomePage() {
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link to="/login" className="w-full sm:w-auto">
                   <AppButton
-                    variant="primary"
+                    variant="secondary"
                     size="lg"
                     className="w-full sm:w-auto shadow-sm"
                   >

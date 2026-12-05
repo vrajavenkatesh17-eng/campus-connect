@@ -255,7 +255,7 @@
   flex: 1;
   flex-direction: column;
   justify-content: center;
-  container-type: size;
+  container-type: inline-size;
 }
 
 .magic-bento__text {

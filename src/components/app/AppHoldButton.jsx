@@ -29,10 +29,10 @@ export default function AppHoldButton({
   const fillColor =
     variant === 'danger'
       ? isDark
-        ? '#F0776A'
+        ? '#B91C1C'
         : '#C0392B'
       : isDark
-      ? '#5B93E6'
+      ? '#1D4ED8'
       : '#14529E';
 
   return (
